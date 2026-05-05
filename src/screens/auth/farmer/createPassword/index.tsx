@@ -15,10 +15,10 @@ import { COLORS, FONTS } from '../../../../themes';
 import { styles } from './styles';
 
 // svg icons
-// import Close from '../../../../assets/svg/common/close.svg';
-// import Success from '../../../../assets/svg/farmerProfileSuccess/success.svg';
-// import Lock from '../../../../assets/svg/login/lock.svg';
-// import AppLogo1 from '../../../../assets/svg/logo/appLogo_1.svg';
+import Close from '../../../../assets/svg/common/close.svg';
+import Success from '../../../../assets/svg/farmerProfileSuccess/success.svg';
+import Lock from '../../../../assets/svg/login/lock.svg';
+import AppLogo1 from '../../../../assets/svg/logo/appLogo_1.svg';
 
 // utility
 
@@ -34,7 +34,7 @@ import CrazyModal from '../../../../components/crazyModal';
 import InputField from '../../../../components/inputField';
 import IntimationText from '../../../../components/intimationText';
 import { showToast } from '../../../../components/toastMessage';
-// import {getConfirmPasswordValidationSchema} from '../../../../validationSchemas/farmer/confirmPassword';
+import {getConfirmPasswordValidationSchema} from '../../../../validationSchemas/farmer/confirmPassword';
 
 type FormValues = {
   password: string;

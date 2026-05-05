@@ -43,7 +43,7 @@ const Login: React.FC = () => {
   const {t} = useTranslation();
 
   const navigation = useNavigation<NavigationProp>();
-  const {deeplink} = useAppSelector(state => state.auth);
+  const {deeplink, authIsLoading} = useAppSelector(state => state.auth);
 
   const dispatch = useAppDispatch();
 
@@ -211,8 +211,9 @@ const Login: React.FC = () => {
 
           <Button
             buttonStyle={styles.btnStyle}
-            label={'Login'}
+            label={authIsLoading ? 'Logging in...' : 'Login'}
             onPress={handleLogin}
+            loader={authIsLoading}
           />
           <View style={styles.footerDivider}>
             <View style={styles.footerDividerHr} />

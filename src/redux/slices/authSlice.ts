@@ -1,366 +1,353 @@
-//redux
-import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import APIKit from '../../apiServices';
-import { API_END_POINTS } from '../../apiServices/apiEndpoint';
+import {createAsyncThunk, createSlice, PayloadAction} from '@reduxjs/toolkit';
 
-//Api calls
-// login request
-export const loginRequest: any = createAsyncThunk
-(
-  'loginRequest',
-  async (
-    data: {
-      data: any;
-      callBack: (response: any) => void;
-      errCallBack: (response: any) => void;
-    },
-    thunkAPI,
-  ) => {
-    try {
-      const response: any = await APIKit().post(
-        `${API_END_POINTS.loginRequest}`,
-        data.data,
-      );
-      if (response?.status === 200 || response?.status === 201) {
+import {authApi} from '../../apiServices/authApi';
+import {STORAGE_KEYS} from '../../constants/storage';
+import {
+  getStorageValue,
+  removeStorageValue,
+  setStorageValue,
+} from '../../utility/asyncstorage';
 
-        console.log('responsse,login',response?.data);
-        
-        data.callBack(response.data);
-        return response.data;
-      }
-    } catch (error: any) {
-      data.errCallBack(error?.message);
-      return thunkAPI.rejectWithValue(error?.message ?? 'Unknown error');
-    }
-  },
-);
+type AsyncThunkPayload = {
+  data: any;
+  callBack: (response: any) => void;
+  errCallBack: (response: any) => void;
+};
 
-// forgot password request
-export const forgotPasswordRequest: any = createAsyncThunk(
-  'forgotPasswordRequest',
-  async (
-    data: {
-      data: any;
-      callBack: (response: any) => void;
-      errCallBack: (response: any) => void;
-    },
-    thunkAPI,
-  ) => {
-    try {
-      const response: any = await APIKit().post(
-        `${API_END_POINTS.forgotPasswordRequest}`,
-        data.data,
-      );
-      if (response?.status === 200 || response?.status === 201) {
-        data.callBack(response.data);
-        return response.data;
-      }
-    } catch (error: any) {
-      data.errCallBack(error?.message);
-      return thunkAPI.rejectWithValue(error?.message ?? 'Unknown error');
-    }
-  },
-);
+type UserDetails = {
+  id?: string | number;
+  name?: string;
+  email?: string;
+  mobile?: string;
+  role?: string;
+  pillar?: string;
+  [key: string]: any;
+};
 
-// verify otp request
-export const verifyOtpRequest: any = createAsyncThunk(
-  'verifyOtpRequest',
-  async (
-    data: {
-      data: any;
-      callBack: (response: any) => void;
-      errCallBack: (response: any) => void;
-    },
-    thunkAPI,
-  ) => {
-    try {
-      const response: any = await APIKit().post(
-        `${API_END_POINTS.verifyOtpRequest}`,
-        data.data,
-      );
-      if (response?.status === 200 || response?.status === 201) {
-        data.callBack(response.data);
-        return response.data;
-      }
-    } catch (error: any) {
-      data.errCallBack(error?.message);
-      return thunkAPI.rejectWithValue(error?.message ?? 'Unknown error');
-    }
-  },
-);
-
-// resend otp request
-export const resendOtpRequest: any = createAsyncThunk(
-  'resendOtpRequest',
-  async (
-    data: {
-      data: any;
-      callBack: (response: any) => void;
-      errCallBack: (response: any) => void;
-    },
-    thunkAPI,
-  ) => {
-    try {
-      const response: any = await APIKit().post(
-        `${API_END_POINTS.resendOtpRequest}`,
-        data.data,
-      );
-      if (response?.status === 200 || response?.status === 201) {
-        data.callBack(response.data);
-        return response.data;
-      }
-    } catch (error: any) {
-      data.errCallBack(error?.message);
-      return thunkAPI.rejectWithValue(error?.message ?? 'Unknown error');
-    }
-  },
-);
-
-// createOrResetPasswordRequest
-export const createOrResetPasswordRequest: any = createAsyncThunk(
-  'createOrResetPasswordRequest',
-  async (
-    data: {
-      data: any;
-      callBack: (response: any) => void;
-      errCallBack: (response: any) => void;
-    },
-    thunkAPI,
-  ) => {
-    try {
-      const response: any = await APIKit().put(
-        `${API_END_POINTS.createOrResetPasswordRequest}`,
-        data.data,
-      );
-      if (response?.status === 200 || response?.status === 201) {
-        data.callBack(response.data);
-        return response.data;
-      } else {
-        data.errCallBack(response?.message);
-        return thunkAPI.rejectWithValue(response?.data ?? 'Unknown error');
-      }
-    } catch (error: any) {
-      data.errCallBack(error?.message);
-      return thunkAPI.rejectWithValue(error?.message ?? 'Unknown error');
-    }
-  },
-);
-
-// changePasswordRequest
-export const changePasswordRequest: any = createAsyncThunk(
-  'changePasswordRequest',
-  async (
-    data: {
-      data: any;
-      callBack: (response: any) => void;
-      errCallBack: (response: any) => void;
-    },
-    thunkAPI,
-  ) => {
-    try {
-      const response: any = await APIKit().put(
-        `${API_END_POINTS.changePasswordRequest}`,
-        data.data,
-      );
-      if (response?.status === 200 || response?.status === 201) {
-        data.callBack(response.data);
-        return response.data;
-      } else {
-        data.errCallBack(response?.message);
-        return thunkAPI.rejectWithValue(response?.data ?? 'Unknown error');
-      }
-    } catch (error: any) {
-      data.errCallBack(error?.message);
-      return thunkAPI.rejectWithValue(error?.message ?? 'Unknown error');
-    }
-  },
-);
-
-// farmerSignupRequest
-export const farmerSignupRequest: any = createAsyncThunk(
-  'farmerSignupRequest',
-  async (
-    data: {
-      data: any;
-      callBack: (response: any) => void;
-      errCallBack: (response: any) => void;
-    },
-    thunkAPI,
-  ) => {
-    try {
-      const response: any = await APIKit().post(
-        `${API_END_POINTS.farmerSignupRequest}`,
-        data.data,
-      );
-      if (response?.status === 200 || response?.status === 201) {
-        data.callBack(response.data);
-        return response.data;
-      } else {
-        data.errCallBack(response?.message);
-        return thunkAPI.rejectWithValue(response?.data ?? 'Unknown error');
-      }
-    } catch (error: any) {
-      data.errCallBack(error?.message);
-      return thunkAPI.rejectWithValue(error?.message ?? 'Unknown error');
-    }
-  },
-);
-
-// Define the initial state
 interface AuthState {
   authIsLoading: boolean;
+  isHydrated: boolean;
+  isAuthenticated: boolean;
   initialRouteName: string;
-  userDetails: any;
+  userDetails: UserDetails | null;
   accessToken: string;
   deeplink: string;
+  errorMessage: string;
 }
 
 const initialState: AuthState = {
   authIsLoading: false,
+  isHydrated: false,
+  isAuthenticated: false,
   initialRouteName: 'role_selection',
-  userDetails: '',
+  userDetails: null,
   accessToken: '',
-  deeplink: "",
+  deeplink: '',
+  errorMessage: '',
 };
 
-// Slice
+const persistSession = async (payload: {
+  accessToken?: string;
+  user?: UserDetails | null;
+  initialRouteName?: string;
+}) => {
+  if (payload.accessToken !== undefined) {
+    await setStorageValue(STORAGE_KEYS.ACCESS_TOKEN, payload.accessToken || '');
+  }
+
+  if (payload.user !== undefined) {
+    await setStorageValue(
+      STORAGE_KEYS.USER_DETAILS,
+      JSON.stringify(payload.user || null),
+    );
+  }
+
+  if (payload.initialRouteName) {
+    await setStorageValue(STORAGE_KEYS.INITIAL_ROUTE, payload.initialRouteName);
+  }
+};
+
+export const bootstrapAuth = createAsyncThunk('auth/bootstrap', async () => {
+  const accessToken = (await getStorageValue(STORAGE_KEYS.ACCESS_TOKEN)) || '';
+  const userDetailsRaw = await getStorageValue(STORAGE_KEYS.USER_DETAILS);
+  const initialRouteName =
+    (await getStorageValue(STORAGE_KEYS.INITIAL_ROUTE)) || 'role_selection';
+
+  return {
+    accessToken,
+    userDetails: userDetailsRaw ? JSON.parse(userDetailsRaw) : null,
+    initialRouteName,
+  };
+});
+
+export const logoutRequest = createAsyncThunk('auth/logout', async () => {
+  await removeStorageValue(STORAGE_KEYS.ACCESS_TOKEN);
+  await removeStorageValue(STORAGE_KEYS.USER_DETAILS);
+  await removeStorageValue(STORAGE_KEYS.INITIAL_ROUTE);
+
+  return true;
+});
+
+export const loginRequest: any = createAsyncThunk(
+  'auth/login',
+  async (payload: AsyncThunkPayload, thunkAPI) => {
+    try {
+      const response = await authApi.login(payload.data);
+      await persistSession({
+        accessToken: response?.access_token || '',
+        user: response?.user || null,
+        initialRouteName: 'farmerBottomTab_farmer',
+      });
+      payload.callBack(response);
+      return response;
+    } catch (error: any) {
+      const message = error?.message ?? 'Unknown error';
+      payload.errCallBack(message);
+      return thunkAPI.rejectWithValue(message);
+    }
+  },
+);
+
+export const forgotPasswordRequest: any = createAsyncThunk(
+  'auth/forgotPassword',
+  async (payload: AsyncThunkPayload, thunkAPI) => {
+    try {
+      const response = await authApi.forgotPassword(payload.data);
+      payload.callBack(response);
+      return response;
+    } catch (error: any) {
+      const message = error?.message ?? 'Unknown error';
+      payload.errCallBack(message);
+      return thunkAPI.rejectWithValue(message);
+    }
+  },
+);
+
+export const verifyOtpRequest: any = createAsyncThunk(
+  'auth/verifyOtp',
+  async (payload: AsyncThunkPayload, thunkAPI) => {
+    try {
+      const response = await authApi.verifyOtp(payload.data);
+      await persistSession({
+        accessToken: response?.access_token || response?.token?.access_token || '',
+        user: response?.user || response?.token?.user || null,
+      });
+      payload.callBack(response);
+      return response;
+    } catch (error: any) {
+      const message = error?.message ?? 'Unknown error';
+      payload.errCallBack(message);
+      return thunkAPI.rejectWithValue(message);
+    }
+  },
+);
+
+export const resendOtpRequest: any = createAsyncThunk(
+  'auth/resendOtp',
+  async (payload: AsyncThunkPayload, thunkAPI) => {
+    try {
+      const response = await authApi.resendOtp(payload.data);
+      payload.callBack(response);
+      return response;
+    } catch (error: any) {
+      const message = error?.message ?? 'Unknown error';
+      payload.errCallBack(message);
+      return thunkAPI.rejectWithValue(message);
+    }
+  },
+);
+
+export const createOrResetPasswordRequest: any = createAsyncThunk(
+  'auth/createOrResetPassword',
+  async (payload: AsyncThunkPayload, thunkAPI) => {
+    try {
+      const response = await authApi.createOrResetPassword(payload.data);
+      payload.callBack(response);
+      return response;
+    } catch (error: any) {
+      const message = error?.message ?? 'Unknown error';
+      payload.errCallBack(message);
+      return thunkAPI.rejectWithValue(message);
+    }
+  },
+);
+
+export const changePasswordRequest: any = createAsyncThunk(
+  'auth/changePassword',
+  async (payload: AsyncThunkPayload, thunkAPI) => {
+    try {
+      const response = await authApi.changePassword(payload.data);
+      payload.callBack(response);
+      return response;
+    } catch (error: any) {
+      const message = error?.message ?? 'Unknown error';
+      payload.errCallBack(message);
+      return thunkAPI.rejectWithValue(message);
+    }
+  },
+);
+
+export const farmerSignupRequest: any = createAsyncThunk(
+  'auth/farmerSignup',
+  async (payload: AsyncThunkPayload, thunkAPI) => {
+    try {
+      const response = await authApi.signupFarmer(payload.data);
+      if (response?.token?.access_token || response?.token?.user) {
+        await persistSession({
+          accessToken: response?.token?.access_token || '',
+          user: response?.token?.user || null,
+        });
+      }
+      payload.callBack(response);
+      return response;
+    } catch (error: any) {
+      const message = error?.message ?? 'Unknown error';
+      payload.errCallBack(message);
+      return thunkAPI.rejectWithValue(message);
+    }
+  },
+);
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
     updateInitialRouteName: (state, action: PayloadAction<string>) => {
       state.initialRouteName = action.payload;
+      void setStorageValue(STORAGE_KEYS.INITIAL_ROUTE, action.payload);
     },
     updateLoading: (state, action: PayloadAction<boolean>) => {
       state.authIsLoading = action.payload;
     },
-    resetAuthStates: (state, action: PayloadAction<boolean>) => {
+    resetAuthStates: (state, _action: PayloadAction<boolean>) => {
       state.authIsLoading = false;
+      state.isAuthenticated = false;
       state.initialRouteName = 'role_selection';
-      state.userDetails = '';
+      state.userDetails = null;
       state.accessToken = '';
+      state.errorMessage = '';
+      state.deeplink = '';
+      void removeStorageValue(STORAGE_KEYS.ACCESS_TOKEN);
+      void removeStorageValue(STORAGE_KEYS.USER_DETAILS);
+      void removeStorageValue(STORAGE_KEYS.INITIAL_ROUTE);
     },
     resetTokenAndUserState: (state, action: PayloadAction<any>) => {
       state.authIsLoading = false;
-      state.userDetails = action?.payload?.token.user;
-      state.accessToken = action?.payload?.token?.access_token;
+      state.userDetails = action?.payload?.token?.user || null;
+      state.accessToken = action?.payload?.token?.access_token || '';
+      state.isAuthenticated = !!state.accessToken;
+      void persistSession({
+        accessToken: state.accessToken,
+        user: state.userDetails,
+      });
     },
-    updateDeepLink: (state, action: PayloadAction<any>) => {
+    updateDeepLink: (state, action: PayloadAction<string>) => {
       state.deeplink = action.payload;
     },
-    resetDeepLink: (state, action: PayloadAction<any>) => {
+    resetDeepLink: (state, _action: PayloadAction<any>) => {
       state.deeplink = '';
+    },
+    clearAuthError: state => {
+      state.errorMessage = '';
     },
   },
   extraReducers: builder => {
-    // loginRequest
-    builder.addCase(loginRequest.pending, state => {
+    builder.addCase(bootstrapAuth.pending, state => {
       state.authIsLoading = true;
     });
+    builder.addCase(bootstrapAuth.fulfilled, (state, action) => {
+      state.authIsLoading = false;
+      state.isHydrated = true;
+      state.accessToken = action.payload.accessToken;
+      state.userDetails = action.payload.userDetails;
+      state.initialRouteName = action.payload.initialRouteName;
+      state.isAuthenticated = !!action.payload.accessToken;
+    });
+    builder.addCase(bootstrapAuth.rejected, state => {
+      state.authIsLoading = false;
+      state.isHydrated = true;
+    });
+
+    builder.addCase(logoutRequest.fulfilled, state => {
+      state.authIsLoading = false;
+      state.isAuthenticated = false;
+      state.initialRouteName = 'role_selection';
+      state.userDetails = null;
+      state.accessToken = '';
+      state.errorMessage = '';
+      state.deeplink = '';
+    });
+
+    const setPending = (state: AuthState) => {
+      state.authIsLoading = true;
+      state.errorMessage = '';
+    };
+
+    const setRejected = (state: AuthState, action: any) => {
+      state.authIsLoading = false;
+      state.errorMessage = String(action?.payload || 'Request failed');
+    };
+
+    builder.addCase(loginRequest.pending, setPending);
     builder.addCase(loginRequest.fulfilled, (state, action) => {
-      state.accessToken = action?.payload?.access_token;
-      state.userDetails = action?.payload?.user;
+      state.authIsLoading = false;
+      state.isAuthenticated = true;
+      state.accessToken = action?.payload?.access_token || '';
+      state.userDetails = action?.payload?.user || null;
+      state.initialRouteName = 'farmerBottomTab_farmer';
+    });
+    builder.addCase(loginRequest.rejected, setRejected);
+
+    builder.addCase(forgotPasswordRequest.pending, setPending);
+    builder.addCase(forgotPasswordRequest.fulfilled, state => {
       state.authIsLoading = false;
     });
-    builder.addCase(loginRequest.rejected, state => {
-      state.authIsLoading = false;
-    });
+    builder.addCase(forgotPasswordRequest.rejected, setRejected);
 
-    // // getParticipantsHomePageDetails_Farmer
-    // builder.addCase(getParticipantsHomePageDetails_Farmer.pending, state => {
-    //   state.authIsLoading = true;
-
-    // });
-    // builder.addCase(
-    //   getParticipantsHomePageDetails_Farmer.fulfilled,
-    //   (state, action) => {
-    //     console.log(action?.payload);
-    //     state.farmerHomePageDetails = action?.payload;
-    //   },
-    // );
-    // builder.addCase(getParticipantsHomePageDetails_Farmer.rejected, state => {
-    //   state.authIsLoading = false;
-    // });
-
-    // getParticipantsDetails_Farmer
-
-    // forgotPasswordRequest
-    builder.addCase(forgotPasswordRequest.pending, state => {
-      state.authIsLoading = true;
-    });
-    builder.addCase(forgotPasswordRequest.fulfilled, (state, action) => {
-      state.authIsLoading = false;
-    });
-    builder.addCase(forgotPasswordRequest.rejected, state => {
-      state.authIsLoading = false;
-    });
-
-    // verifyOtpRequest
-    builder.addCase(verifyOtpRequest.pending, state => {
-      state.authIsLoading = true;
-    });
+    builder.addCase(verifyOtpRequest.pending, setPending);
     builder.addCase(verifyOtpRequest.fulfilled, (state, action) => {
-      state.accessToken = action?.payload?.access_token;
-      state.userDetails = action?.payload?.user;
       state.authIsLoading = false;
+      state.accessToken =
+        action?.payload?.access_token || action?.payload?.token?.access_token || '';
+      state.userDetails = action?.payload?.user || action?.payload?.token?.user || null;
+      state.isAuthenticated = !!state.accessToken;
     });
-    builder.addCase(verifyOtpRequest.rejected, state => {
-      state.authIsLoading = false;
-    });
+    builder.addCase(verifyOtpRequest.rejected, setRejected);
 
-    // resendOtpRequest
-    builder.addCase(resendOtpRequest.pending, state => {
-      state.authIsLoading = true;
-    });
-    builder.addCase(resendOtpRequest.fulfilled, (state, action) => {
+    builder.addCase(resendOtpRequest.pending, setPending);
+    builder.addCase(resendOtpRequest.fulfilled, state => {
       state.authIsLoading = false;
     });
-    builder.addCase(resendOtpRequest.rejected, state => {
-      state.authIsLoading = false;
-    });
+    builder.addCase(resendOtpRequest.rejected, setRejected);
 
-    // createOrResetPasswordRequest
-    builder.addCase(createOrResetPasswordRequest.pending, state => {
-      state.authIsLoading = true;
-    });
+    builder.addCase(createOrResetPasswordRequest.pending, setPending);
     builder.addCase(createOrResetPasswordRequest.fulfilled, state => {
       state.authIsLoading = false;
     });
-    builder.addCase(createOrResetPasswordRequest.rejected, state => {
-      state.authIsLoading = false;
-    });
+    builder.addCase(createOrResetPasswordRequest.rejected, setRejected);
 
-    // changePasswordRequest
-    builder.addCase(changePasswordRequest.pending, state => {
-      state.authIsLoading = true;
-    });
+    builder.addCase(changePasswordRequest.pending, setPending);
     builder.addCase(changePasswordRequest.fulfilled, state => {
       state.authIsLoading = false;
     });
-    builder.addCase(changePasswordRequest.rejected, state => {
-      state.authIsLoading = false;
-    });
+    builder.addCase(changePasswordRequest.rejected, setRejected);
 
-    // farmerSignupRequest
-    builder.addCase(farmerSignupRequest.pending, state => {
-      state.authIsLoading = true;
-    });
+    builder.addCase(farmerSignupRequest.pending, setPending);
     builder.addCase(farmerSignupRequest.fulfilled, state => {
       state.authIsLoading = false;
     });
-    builder.addCase(farmerSignupRequest.rejected, state => {
-      state.authIsLoading = false;
-    });
+    builder.addCase(farmerSignupRequest.rejected, setRejected);
   },
 });
 
-// Export actions and reducer
 export const {
   updateInitialRouteName,
   updateLoading,
   resetAuthStates,
   resetTokenAndUserState,
-  updateDeepLink
+  updateDeepLink,
+  resetDeepLink,
+  clearAuthError,
 } = authSlice.actions;
 
 export default authSlice.reducer;
