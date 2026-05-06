@@ -1,19 +1,19 @@
 import React, {useCallback} from 'react';
 import {Alert, Platform, Text, TouchableOpacity, View} from 'react-native';
 import {KeyboardAwareScrollView} from 'react-native-keyboard-aware-scroll-view';
-import BioMetrics from '../../../../assets/svg/login/bioMetrics.svg';
-import AppLogo1 from '../../../../assets/svg/logo/appLogo_1.svg';
 import BaseContainer from '../../../../components/baseContainer';
 
-import {useNavigation, useRoute} from '@react-navigation/native';
+import {useNavigation} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
 import ReactNativeBiometrics from 'react-native-biometrics';
 import {verticalScale} from 'react-native-size-matters';
 import {useDispatch} from 'react-redux';
 import Button from '../../../../components/button';
-import {updateInitialRouteName} from '../../../../redux/slices/authSlice';
-import {updateAppLockStatus} from '../../../../redux/slices/commonSlice';
-import {BiometricsScreenRouteProp, NavigationProp} from '../../../../routes';
+import {
+  updateAppLockStatus,
+  updateInitialRouteName,
+} from '../../../../redux/slices/commonSlice';
+import {NavigationProp} from '../../../../routes';
 import {COLORS, FONTS} from '../../../../themes';
 import {styles} from './styles';
 
@@ -27,23 +27,12 @@ const Biometrics: React.FC = () => {
 
   const dispatch = useDispatch();
   const navigation = useNavigation<NavigationProp>();
-  const route = useRoute<BiometricsScreenRouteProp>();
-
-  const screenType = route?.params?.screenType;
   const onPressSkip = () => {
-    if (screenType === 'farmer') {
-      dispatch(updateInitialRouteName('farmerBottomTab_farmer'));
-      navigation.reset({
-        index: 0,
-        routes: [{name: 'farmerBottomTab_farmer'}],
-      });
-    } else {
-      dispatch(updateInitialRouteName('home'));
-      navigation.reset({
-        index: 0,
-        routes: [{name: 'home'}],
-      });
-    }
+    dispatch(updateInitialRouteName('userBottomTab'));
+    navigation.reset({
+      index: 0,
+      routes: [{name: 'userBottomTab'}],
+    });
   };
   const onPressEnableTouchId = useCallback(async () => {
     try {
@@ -60,19 +49,11 @@ const Biometrics: React.FC = () => {
       });
       if (result.success) {
         dispatch(updateAppLockStatus(true));
-        if (screenType === 'farmer') {
-          dispatch(updateInitialRouteName('farmerBottomTab_farmer'));
-          navigation.reset({
-            index: 0,
-            routes: [{name: 'farmerBottomTab_farmer'}],
-          });
-        } else {
-          dispatch(updateInitialRouteName('home'));
-          navigation.reset({
-            index: 0,
-            routes: [{name: 'home'}],
-          });
-        }
+        dispatch(updateInitialRouteName('userBottomTab'));
+        navigation.reset({
+          index: 0,
+          routes: [{name: 'userBottomTab'}],
+        });
         return result.success;
 
         // User successfully authenticated
@@ -87,13 +68,12 @@ const Biometrics: React.FC = () => {
 
       return false;
     }
-  }, [screenType]);
+  }, [dispatch, navigation]);
 
   return (
     <BaseContainer
       headerChild={
         <View style={styles.appLogoContainer}>
-          <AppLogo1 />
         </View>
       }
       headerChildStyle={{flex: 0.25}}
@@ -124,7 +104,6 @@ const Biometrics: React.FC = () => {
               alignSelf: 'center',
               marginVertical: verticalScale(50),
             }}>
-            <BioMetrics />
           </View>
           <Button
             label={

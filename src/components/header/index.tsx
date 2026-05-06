@@ -7,9 +7,6 @@ import {COLORS, FONTS} from '../../themes';
 import {styles} from './styles';
 
 // svg icons
-import LeftChevron from '../../assets/svg/common/leftChevron.svg';
-import Menu from '../../assets/svg/common/menu.svg';
-import AppLogo1 from '../../assets/svg/logo/appLogo_1.svg';
 import {useAppSelector} from '../../redux/hooks';
 import {getInitials} from '../../utility/common';
 
@@ -32,7 +29,7 @@ interface MultiIconHeaderProps {
 }
 
 export const MainHeader = ({navigation}: any) => {
-  const {userDetails} = useAppSelector(state => state?.auth);
+  const {userDetails} = useAppSelector(state => state?.common);
 
   return (
     <View style={[styles.container]}>
@@ -41,12 +38,11 @@ export const MainHeader = ({navigation}: any) => {
           activeOpacity={0.5}
           hitSlop={15}
           onPress={() => navigation.openDrawer()}>
-          <Menu />
         </TouchableOpacity>
 
         <View style={styles.letterProfile}>
           <Text style={[FONTS.txtStyleFuturaMedium(12, COLORS.primary)]}>
-            {getInitials(userDetails?.name)}
+            {getInitials(userDetails?.name || '')}
           </Text>
         </View>
 
@@ -62,7 +58,6 @@ export const MainHeader = ({navigation}: any) => {
           {userDetails?.name}
         </Text>
       </View>
-      <AppLogo1 width={scale(98.09)} height={verticalScale(35)} />
     </View>
   );
 };
@@ -90,7 +85,6 @@ export const NavigationHeader: React.FC<NavigationHeaderProps> = ({
           activeOpacity={0.5}
           onPress={onPressBack}
           style={styles.backIcon}>
-          <LeftChevron />
         </TouchableOpacity>
       </View>
       <View style={styles.centerContainer}>
@@ -138,7 +132,6 @@ export const MultiIconHeader: React.FC<MultiIconHeaderProps> = ({
         activeOpacity={0.5}
         onPress={() => navigation?.goBack()}
         style={styles.backIcon}>
-        <LeftChevron />
       </TouchableOpacity>
       <Text numberOfLines={1} style={styles.title}>
         {title}

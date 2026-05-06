@@ -4,19 +4,19 @@ import {useNavigation} from '@react-navigation/native';
 
 import Button from '../../../components/button';
 import {useAppDispatch, useAppSelector} from '../../../redux/hooks';
-import {logoutRequest} from '../../../redux/slices/authSlice';
+import {logoutRequest} from '../../../redux/slices/commonSlice';
 import {NavigationProp} from '../../../routes';
 
 const FarmerAccount: React.FC = () => {
   const dispatch = useAppDispatch();
   const navigation = useNavigation<NavigationProp>();
-  const {userDetails, authIsLoading} = useAppSelector(state => state.auth);
+  const {userDetails, authIsLoading} = useAppSelector(state => state.common);
 
   const handleLogout = async () => {
     await dispatch(logoutRequest());
     navigation.reset({
       index: 0,
-      routes: [{name: 'role_selection'}],
+      routes: [{name: 'onboarding'}],
     });
   };
 

@@ -11,12 +11,6 @@ import {COLORS, FONTS} from '../../themes';
 import {styles} from './styles';
 
 // svg icons
-import Close from '../../assets/svg/common/close.svg';
-import Events from '../../assets/svg/dashboard/event.svg';
-import Farmer from '../../assets/svg/dashboard/farmers.svg';
-import Participants from '../../assets/svg/dashboard/participants.svg';
-import Calendar1 from '../../assets/svg/event/calendar_1.svg';
-
 // custom components
 import {ActivityIndicator} from 'react-native-paper';
 import BaseContainer from '../../components/baseContainer';
@@ -26,7 +20,6 @@ import CustomDateTimePicker from '../../components/customDatePicker';
 import CustomDropdown from '../../components/dropdown';
 import {MainHeader} from '../../components/header';
 import {useAppDispatch} from '../../redux/hooks';
-import {getDashboardData} from '../../redux/slices/main/fieldOfficer/diffusion/dashboard/dashboard';
 
 interface CustomChartProps {
   label: string;
@@ -56,58 +49,58 @@ const Home: React.FC<DrawerScreenProps<any>> = ({navigation}) => {
 
   useEffect(() => {
     if (filterQurey !== 'custom') {
-      fetchDashboardData();
+      // fetchDashboardData();
     }
   }, [filterQurey, selectedFromDate, selectedToDate]);
 
-  const fetchDashboardData = async () => {
-    setIsLoading(true);
-    dispatch(
-      getDashboardData({
-        data: {
-          filter: filterQurey,
-          customStartDate: moment(selectedFromDate).format('YYYY-MM-DD'),
-          customEndDate: moment(selectedToDate).format('YYYY-MM-DD'),
-        },
-        async callBack(response: any) {
-          setIsLoading(false);
-          // Handle successful response
-          let resData = response?.reportData ?? [];
-          setData([
-            // {
-            //   id: '1',
-            //   label: 'Total Production',
-            //   total: resData.organisationCount,
-            //   percentage: '+8% from 6 Months',
-            // },
-            {
-              id: '1',
-              label: 'Total Events',
-              total: resData?.eventCount,
-              percentage: '+5% from 6 Months',
-            },
-            {
-              id: '2',
-              label: 'Total Participants',
-              total: resData?.participantCount,
-              percentage: '+12% from 6 Months',
-            },
-            {
-              id: '3',
-              label: 'New Farmers',
-              total: resData?.newFarmerCount,
-              percentage: '+23% from 6 Months',
-            },
-          ]);
-        },
-        async errCallBack(error: any) {
-          // Handle error response
-          console.error('Error fetching dashboard data:', error);
-          setIsLoading(false);
-        },
-      }),
-    );
-  };
+  // const fetchDashboardData = async () => {
+  //   setIsLoading(true);
+  //   dispatch(
+  //     getDashboardData({
+  //       data: {
+  //         filter: filterQurey,
+  //         customStartDate: moment(selectedFromDate).format('YYYY-MM-DD'),
+  //         customEndDate: moment(selectedToDate).format('YYYY-MM-DD'),
+  //       },
+  //       async callBack(response: any) {
+  //         setIsLoading(false);
+  //         // Handle successful response
+  //         let resData = response?.reportData ?? [];
+  //         setData([
+  //           // {
+  //           //   id: '1',
+  //           //   label: 'Total Production',
+  //           //   total: resData.organisationCount,
+  //           //   percentage: '+8% from 6 Months',
+  //           // },
+  //           {
+  //             id: '1',
+  //             label: 'Total Events',
+  //             total: resData?.eventCount,
+  //             percentage: '+5% from 6 Months',
+  //           },
+  //           {
+  //             id: '2',
+  //             label: 'Total Participants',
+  //             total: resData?.participantCount,
+  //             percentage: '+12% from 6 Months',
+  //           },
+  //           {
+  //             id: '3',
+  //             label: 'New Farmers',
+  //             total: resData?.newFarmerCount,
+  //             percentage: '+23% from 6 Months',
+  //           },
+  //         ]);
+  //       },
+  //       async errCallBack(error: any) {
+  //         // Handle error response
+  //         console.error('Error fetching dashboard data:', error);
+  //         setIsLoading(false);
+  //       },
+  //     }),
+  //   );
+  // };
 
   const OverView = () => {
     const getItemStyles = (label: string) => {
@@ -120,17 +113,14 @@ const Home: React.FC<DrawerScreenProps<any>> = ({navigation}) => {
         'Total Events': {
           borderColor: COLORS.orange_1,
           backgroundColor: COLORS.orange_2,
-          icon: <Events />,
         },
         'Total Participants': {
           borderColor: COLORS.green_3,
           backgroundColor: COLORS.green_4,
-          icon: <Participants />,
         },
         'New Farmers': {
           borderColor: COLORS.violet_1,
           backgroundColor: COLORS.violet_2,
-          icon: <Farmer />,
         },
       };
 
@@ -198,7 +188,6 @@ const Home: React.FC<DrawerScreenProps<any>> = ({navigation}) => {
   };
 
   const onPressApply = () => {
-    fetchDashboardData();
     setIsCustomFilter(false);
     // }
   };
@@ -372,7 +361,6 @@ const Home: React.FC<DrawerScreenProps<any>> = ({navigation}) => {
               <View style={styles.modalHeader}>
                 <Text style={styles.modalTitle}>Custom </Text>
                 <TouchableOpacity onPress={() => setIsCustomFilter(false)}>
-                  <Close />
                 </TouchableOpacity>
                 {/* <Image source={}/> */}
               </View>
@@ -395,7 +383,6 @@ const Home: React.FC<DrawerScreenProps<any>> = ({navigation}) => {
                       ? moment(selectedFromDate).format('DD-MM-YYYY')
                       : 'Select End Date'}
                   </Text>
-                  <Calendar1 width={20} height={20} />
                 </TouchableOpacity>
               </CustomDateTimePicker>
               <View style={styles.spacer15} />
@@ -418,7 +405,6 @@ const Home: React.FC<DrawerScreenProps<any>> = ({navigation}) => {
                       ? moment(selectedToDate).format('DD-MM-YYYY')
                       : 'Select End Date'}
                   </Text>
-                  <Calendar1 width={20} height={20} />
                 </TouchableOpacity>
               </CustomDateTimePicker>
               <Button

@@ -8,9 +8,6 @@ import {COLORS, FONTS} from '../../themes';
 import {styles} from './styles';
 
 // svg icons
-import Bell from '../../assets/svg/notification/bell.svg';
-import Filter from '../../assets/svg/notification/filter.svg';
-import Menu from '../../assets/svg/notification/horizontalDots.svg';
 
 // routes
 import {useNavigation} from '@react-navigation/native';
@@ -124,7 +121,6 @@ const Notification: React.FC = () => {
               onPress={() => {
                 onPressOption(index);
               }}>
-              <Menu />
             </TouchableOpacity>
           </View>
           {moreOptionVisible === index && (
@@ -166,7 +162,6 @@ const Notification: React.FC = () => {
           <NavigationHeader
             title="Notification"
             navigation={navigation}
-            rightIcon={<Filter />}
             onRightIconPress={() => {
               setFilter(!filter);
             }}
@@ -184,7 +179,6 @@ const Notification: React.FC = () => {
             />
           ) : (
             <View style={styles.noDataContainer}>
-              <Bell />
               <Text
                 style={[
                   styles.title,

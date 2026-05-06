@@ -1,7 +1,6 @@
 const STRINGS = {
   header: 'Hello',
-  farmer: 'farmer',
-  fieldOfficer: 'fieldOfficer',
+  user: 'user',
 };
 
 export {STRINGS};

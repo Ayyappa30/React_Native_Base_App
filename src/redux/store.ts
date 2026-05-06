@@ -7,7 +7,7 @@ import rootReducer from './rootSlice';
 const persistConfig = {
   key: 'root',
   storage: AsyncStorage,
-  whitelist: ['auth', 'common'],
+  whitelist: ['common'],
 };
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);

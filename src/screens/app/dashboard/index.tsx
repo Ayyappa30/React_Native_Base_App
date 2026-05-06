@@ -4,7 +4,7 @@ import {Text, View} from 'react-native';
 import {useAppSelector} from '../../../redux/hooks';
 
 const FarmerDashboard: React.FC = () => {
-  const {userDetails} = useAppSelector(state => state.auth);
+  const {userDetails} = useAppSelector(state => state.common);
 
   return (
     <View

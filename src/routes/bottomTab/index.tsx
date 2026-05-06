@@ -1,26 +1,32 @@
 import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 import React from 'react';
 
-import FarmerAccount from '../../screens/app/farmerAccount';
-import FarmerDashboard from '../../screens/app/farmerDashboard';
+import DashboardScreen from '../../screens/app/dashboard';
+import LiveTrackingScreen from '../../screens/app/liveTracking';
+import ProfileScreen from '../../screens/app/profile';
 
 const Tab = createBottomTabNavigator();
 
-const FarmerBottomTab: React.FC = () => {
+const bottomTab: React.FC = () => {
   return (
     <Tab.Navigator screenOptions={{headerShown: false}}>
       <Tab.Screen
-        name="farmer_home"
-        component={FarmerDashboard}
+        name="dashboard"
+        component={DashboardScreen}
         options={{title: 'Home'}}
       />
       <Tab.Screen
-        name="farmer_account"
-        component={FarmerAccount}
-        options={{title: 'Account'}}
+        name="live_tracking"
+        component={LiveTrackingScreen}
+        options={{title: 'Tracking'}}
+      />
+      <Tab.Screen
+        name="profile"
+        component={ProfileScreen}
+        options={{title: 'Profile'}}
       />
     </Tab.Navigator>
   );
 };
 
-export default FarmerBottomTab;
+export default bottomTab;

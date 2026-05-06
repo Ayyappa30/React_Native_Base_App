@@ -7,12 +7,12 @@ import {SafeAreaProvider} from 'react-native-safe-area-context';
 
 import {RouteStack} from './src/routes';
 import {useAppDispatch, useAppSelector} from './src/redux/hooks';
+import {bootstrapAuth} from './src/redux/slices/commonSlice';
 import {persistor, store} from './src/redux/store';
-import {bootstrapAuth} from './src/redux/slices/authSlice';
 
 const RootNavigator = () => {
   const dispatch = useAppDispatch();
-  const {initialRouteName, isHydrated} = useAppSelector(state => state.auth);
+  const {initialRouteName, isHydrated} = useAppSelector(state => state.common);
 
   useEffect(() => {
     dispatch(bootstrapAuth());

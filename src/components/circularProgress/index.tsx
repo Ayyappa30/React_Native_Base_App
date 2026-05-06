@@ -1,7 +1,7 @@
 import React from 'react';
 import {StyleSheet, View} from 'react-native';
 import Svg, {Circle} from 'react-native-svg';
-import UserIcon from '../../assets/svg/cc/common/cc_home_userIcon.svg';
+// import UserIcon from '../../assets/svg/cc/common/cc_home_userIcon.svg';
 import {COLORS} from '../../themes';
 const CircularProgress = ({size = 120, strokeWidth = 10, progress = 70}) => {
   const radius = (size - strokeWidth) / 2;
@@ -37,7 +37,7 @@ const CircularProgress = ({size = 120, strokeWidth = 10, progress = 70}) => {
         style={{
           position: 'absolute',
         }}>
-        <UserIcon />
+        {/* <UserIcon /> */}
       </View>
       {/* <Text style={styles.percentageText}>{progress}%</Text> */}
     </View>

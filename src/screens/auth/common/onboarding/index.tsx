@@ -17,10 +17,7 @@ import {COLORS, IMAGES} from '../../../../themes';
 import {styles} from './styles';
 
 // redux
-import {useAppDispatch, useAppSelector} from '../../../../redux/hooks';
-
-// constants
-import {STRINGS} from '../../../../constants/strings';
+import {useAppDispatch} from '../../../../redux/hooks';
 
 // routes
 import {useNavigation} from '@react-navigation/native';
@@ -30,7 +27,7 @@ import {NavigationProp} from '../../../../routes';
 import Svg, {Defs, RadialGradient, Rect, Stop} from 'react-native-svg';
 import Button from '../../../../components/button';
 import ForceUpdate from '../../../../components/forceUpdate';
-import {updateInitialRouteName} from '../../../../redux/slices/authSlice';
+import {updateInitialRouteName} from '../../../../redux/slices/commonSlice';
 import {checkForceUpdate} from '../../../../utility/forceUpdate';
 
 const {width} = Dimensions.get('window');
@@ -110,7 +107,6 @@ const Onboarding: React.FC = () => {
 
   const navigation = useNavigation<NavigationProp>();
 
-  const {role} = useAppSelector(state => state.common);
   const dispatch = useAppDispatch();
 
   useEffect(() => {
@@ -167,37 +163,22 @@ const Onboarding: React.FC = () => {
                   <Text style={styles.description}>{slide?.description}</Text>
                   <Button
                     buttonStyle={styles.loginBtn}
-                    label="Login"
+                    label="Get Started"
                     onPress={() => {
-                      if (role === STRINGS.farmer) {
-                        dispatch(updateInitialRouteName('login_farmer'));
-
-                        navigation.replace('login_farmer');
-                      } else {
-                        dispatch(updateInitialRouteName('login_fieldOfficer'));
-
-                        navigation.replace('login_fieldOfficer');
-                      }
+                      dispatch(updateInitialRouteName('biometrics'));
+                      navigation.replace('biometrics', {
+                        screenType: 'user',
+                      });
                     }}
                   />
-
-                  {role === STRINGS.farmer && (
-                    <Button
-                      type="outlined"
-                      label="Create New Account"
-                      onPress={() => {
-                        dispatch(updateInitialRouteName('signup_farmer'));
-
-                        navigation.replace('signup_farmer');
-                      }}
-                    />
-                  )}
-                  {role === STRINGS.farmer && (
-                    <Text style={styles.noteText}>
-                      Note: App exclusively for farmers without RSPO
-                      certification.
-                    </Text>
-                  )}
+                  <Button
+                    type="outlined"
+                    label="Skip For Now"
+                    onPress={() => {
+                      dispatch(updateInitialRouteName('userBottomTab'));
+                      navigation.replace('userBottomTab');
+                    }}
+                  />
                 </View>
               </ScrollView>
             </View>

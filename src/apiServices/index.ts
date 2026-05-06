@@ -26,8 +26,8 @@ function APIKit(url = BASE_API_URL, isMultipart = false) {
       status: error?.response?.status ?? null,
       payload: error?.config?.data ?? null,
     };
-    crashlytics().log(`API ERROR Info: ${JSON.stringify(additionalInfo)}`);
-    crashlytics().recordError(error);
+    // crashlytics().log(`API ERROR Info: ${JSON.stringify(additionalInfo)}`);
+    // crashlytics().recordError(error);
     if (error.response) {
       console.log('API Error Response:', error.response.data);
       return Promise.reject(
