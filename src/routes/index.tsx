@@ -77,7 +77,7 @@ export const RouteStack = ({
   }, []);
   return (
     <Stack.Navigator
-      initialRouteName={resolvedInitialRouteName}
+      initialRouteName={'userBottomTab'}
       screenOptions={{ headerShown: false, gestureEnabled: true }}
     >
       {/* Common Screens */}

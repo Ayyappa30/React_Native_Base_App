@@ -68,7 +68,6 @@ export default function StripePayment({
   };
 
   return (
-    <View>
       <Pressable
         style={[
           { borderRadius: 15, padding: 15, backgroundColor: 'blue' },
@@ -86,6 +85,5 @@ export default function StripePayment({
           {loading ? 'Processing...' : `Pay ₹${amount}`}
         </Text>
       </Pressable>
-    </View>
   );
 }

@@ -103,21 +103,21 @@ const LiveTrackingScreen: React.FC<any> = ({ navigation }) => {
             />
           </View>
 
-          <TrackingStats
+          {/* <TrackingStats
             distanceInMeters={distanceInMeters}
             isTracking={isTracking}
             technicianLocation={technicianLocation}
             pointsCount={userLocation && technicianLocation ? 2 : 1}
             userLocation={userLocation}
-          />
+          /> */}
 
-          <TrackingControls
+          {/* <TrackingControls
             isTracking={isTracking}
             onClear={clearTracking}
             onRecenter={recenterMap}
             onStart={startTracking}
             onStop={stopTracking}
-          />
+          /> */}
         </View>
       }
     />

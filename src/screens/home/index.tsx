@@ -8,6 +8,7 @@ import { documentPicker } from '../../utility/documentPicker';
 import { types } from '@react-native-documents/picker';
 import { dummyApi } from '../../redux/slices/commonSlice';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
+import StripePayment from '../../components/stripePayment/StripePayment';
 
 const Home: React.FC<any> = color => {
   console.log('color<><', color.color);
@@ -93,22 +94,24 @@ const Home: React.FC<any> = color => {
       <Text style={{ color: color.color === 'dark' ? 'white' : 'black' }}>
         Hello World!!
       </Text>
-      {pickedImage.uri && pickedImage.type.includes('image/jpeg') && (
-        <View
-          style={{
-            width: '90%',
-            height: '30%',
-            margin: 12,
-            padding: 8,
-          }}
-        >
-          <Image
-            source={{ uri: pickedImage.uri }}
-            style={{ width: '100%', height: '100%' }}
-            resizeMode="contain"
-          />
-        </View>
-      )}
+      {pickedImage.uri &&
+        (pickedImage.type.includes('image/jpeg') ||
+          pickedImage.type.includes('image/png')) && (
+          <View
+            style={{
+              width: '90%',
+              height: '30%',
+              margin: 12,
+              padding: 8,
+            }}
+          >
+            <Image
+              source={{ uri: pickedImage.uri }}
+              style={{ width: '100%', height: '100%' }}
+              resizeMode="contain"
+            />
+          </View>
+        )}
       <Pressable
         onPress={() => handleImageGallery()}
         style={{
@@ -120,7 +123,7 @@ const Home: React.FC<any> = color => {
           marginVertical: 12,
         }}
       >
-        <Text>pick image</Text>{' '}
+        <Text>pick image</Text>
       </Pressable>
       <Pressable
         onPress={() => handleDummyApi()}
@@ -133,8 +136,16 @@ const Home: React.FC<any> = color => {
           marginVertical: 12,
         }}
       >
-        <Text style={{ color: 'white' }}>API</Text>{' '}
+        <Text style={{ color: 'white' }}>API</Text>
       </Pressable>
+
+      <StripePayment
+        amount={5000}
+        onSuccess={res => console.log('Success', res)}
+        onError={err => console.log('Error', err)}
+        style={{ width: '90%', backgroundColor: 'red', marginBottom: 15 }}
+        textStyle={{ textAlign: 'center' }}
+      />
 
       <FlatList
         data={dummyData}

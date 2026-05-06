@@ -1,6 +1,12 @@
 import NetInfo from '@react-native-community/netinfo';
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Modal,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { styles } from './styles';
 
 // import NoInternet from '../../assets/svg/internet/noInternet.svg';
@@ -8,14 +14,16 @@ import { styles } from './styles';
 
 const InternetChecker: React.FC = ({ navigation }: any) => {
   const [isRetry, setIsRetry] = useState(false);
+  const [isConnected, setIsConnected] = useState(true);
 
   useEffect(() => {
     const unsubscribe = NetInfo.addEventListener(state => {
       console.log('state', state);
+      setIsConnected(state?.isConnected);
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [isConnected]);
 
   const buttonOnpress = () => {
     setIsRetry(true);
@@ -25,25 +33,19 @@ const InternetChecker: React.FC = ({ navigation }: any) => {
     }, 1000);
   };
 
-  return (
-    <View style={styles.modalContainer}>
-      <View style={styles.popup}>
-        {/* <NoInternet /> */}
-        <Text style={styles.headerText}>No Internet Connection Found</Text>
-        <Text style={styles.discription}>
-          Please Check your connection or Try again
-        </Text>
-      </View>
-      <TouchableOpacity
-        activeOpacity={0.5}
-        style={styles.filledButton}
-        onPress={buttonOnpress}
-      >
-        {/* {isRetry ? <ActivityIndicator color="white" /> : <Retry />} */}
+  // if(isConnected) {
+  //   return null;
+  // }
 
-        <Text style={styles.textStyle}>Try Again</Text>
-      </TouchableOpacity>
-    </View>
+  return (
+    <Modal animationType="fade" transparent={true} visible={!isConnected}>
+      <View style={styles.container}>
+        <View style={styles.box}>
+          <Text style={styles.title}>No Internet!</Text>
+          <Text>To use this app, turn on mobile data or connect to wifi</Text>
+        </View>
+      </View>
+    </Modal>
   );
 };
 
