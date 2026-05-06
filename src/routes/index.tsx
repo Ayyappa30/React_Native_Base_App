@@ -3,7 +3,8 @@ import {
   NativeStackNavigationProp,
 } from '@react-navigation/native-stack';
 import React from 'react';
-
+import { useNavigation } from '@react-navigation/native';
+import { addEventListener } from '@react-native-community/netinfo';
 import { useAppSelector } from '../redux/hooks';
 import ScreenPath from './screenPath';
 
@@ -36,7 +37,27 @@ export const RouteStack = ({
     : isAuthenticated
     ? 'userBottomTab'
     : 'onboarding';
+  const isOfflineRef = React.useRef(false);
+  const navigation = useNavigation<NavigationProp>();
+  // const dispatch = useDispatch();
+  // const { role } = useAppSelector(state => state.common);
 
+  React.useEffect(() => {
+    const unsubscribe = addEventListener(state => {
+      const isOffline = !state.isConnected;
+      if (isOffline && !isOfflineRef.current) {
+        // Navigate to NoInternet screen
+        navigation?.navigate('No_InternetScreen');
+        isOfflineRef.current = true;
+      } else if (!isOffline && isOfflineRef.current) {
+        // Go back when internet is restored
+        navigation?.goBack();
+        isOfflineRef.current = false;
+      }
+    });
+
+    return () => unsubscribe();
+  }, []);
   return (
     <Stack.Navigator
       initialRouteName={resolvedInitialRouteName}

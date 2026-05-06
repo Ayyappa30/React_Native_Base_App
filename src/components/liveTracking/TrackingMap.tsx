@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleProp, Text, View, ViewStyle } from 'react-native';
+import { Platform, StyleProp, Text, View, ViewStyle } from 'react-native';
 
 import { LatLngPoint } from '../../types/liveTracking';
 import { FONTS } from '../../themes';
@@ -25,7 +25,7 @@ const TrackingMap: React.FC<TrackingMapProps> = ({
 
   try {
     MapViewModule = require('react-native-maps');
-  } catch (_error) {
+  } catch {
     MapViewModule = null;
   }
 
@@ -101,6 +101,8 @@ const TrackingMap: React.FC<TrackingMapProps> = ({
   const Marker = MapViewModule.Marker;
   const Polyline = MapViewModule.Polyline;
   const PROVIDER_GOOGLE = MapViewModule.PROVIDER_GOOGLE;
+  const mapProvider =
+    Platform.OS === 'android' && PROVIDER_GOOGLE ? PROVIDER_GOOGLE : undefined;
   const initialRegion = {
     latitude: userLocation.latitude,
     longitude: userLocation.longitude,
@@ -112,7 +114,7 @@ const TrackingMap: React.FC<TrackingMapProps> = ({
     <MapView
       key={`${userLocation.latitude}-${userLocation.longitude}`}
       ref={mapRef}
-      provider={PROVIDER_GOOGLE}
+      provider={mapProvider}
       style={style}
       initialRegion={initialRegion}
       moveOnMarkerPress={false}
