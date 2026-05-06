@@ -15,7 +15,7 @@ import { API_END_POINTS } from '../../apiServices/apiEndpoint';
 
 const GOOGLE_DIRECTIONS_API_URL =
   'https://maps.googleapis.com/maps/api/directions/json';
-const DEFAULT_INITIAL_ROUTE = 'onboarding';
+const DEFAULT_INITIAL_ROUTE = 'userBottomTab';
 
 type UserDetails = {
   id?: string | number;
@@ -159,7 +159,7 @@ const initialState: any = {
   dummyData: [],
   accessToken: '',
   authIsLoading: false,
-  initialRouteName: '',
+  initialRouteName: DEFAULT_INITIAL_ROUTE,
   isAuthenticated: false,
   isHydrated: false,
   userDetails: null,
