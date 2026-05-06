@@ -4,6 +4,7 @@ import FarmerAccount from '../screens/app/profile';
 import FarmerDashboard from '../screens/app/dashboard';
 import LiveTrackingScreen from '../screens/app/liveTracking';
 import BottomTab from './bottomTab';
+import Home from '../screens/home';
 
 export default {
   Biometrics,
@@ -12,4 +13,5 @@ export default {
   FarmerDashboard,
   LiveTrackingScreen,
   Onboarding,
+  Home,
 };

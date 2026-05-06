@@ -12,7 +12,7 @@ import {
 function handleBlockedPermissionAlert(message: string): void {
   Alert.alert('Permission blocked', message, [
     { text: 'Cancel', style: 'cancel' },
-    { text: 'Open Settings', onPress: () => openSettings },
+    { text: 'Open Settings', onPress: () => openSettings() },
   ]);
 }
 
@@ -77,3 +77,65 @@ export async function checkAppPermission(): Promise<boolean> {
 
   return true;
 }
+
+// export async function checkLocationPermission(): Promise<boolean> {
+//   if (Platform.OS === 'android') {
+//     return handlePermission(
+//       PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION,
+//       'Location permission is blocked. Please enable it from settings.',
+//     );
+//   }
+
+//   if (Platform.OS === 'ios') {
+//     return handlePermission(
+//       PERMISSIONS.IOS.LOCATION_WHEN_IN_USE,
+//       'Location permission is blocked. Please enable it from settings.',
+//     );
+//   }
+
+//   return true;
+// }
+export const checkLocationPermission = async (): Promise<boolean> => {
+  const permission =
+    Platform.OS === 'ios'
+      ? PERMISSIONS.IOS.LOCATION_WHEN_IN_USE
+      : PERMISSIONS.ANDROID.ACCESS_FINE_LOCATION;
+
+  const status = await check(permission);
+
+  if (status === RESULTS.GRANTED) return true;
+
+  if (status === RESULTS.BLOCKED) {
+    Alert.alert('Location Permission', 'Please enable location in Settings.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Open Settings', onPress: () => openSettings() },
+    ]);
+    return false;
+  }
+
+  const result = await request(permission);
+
+  if (result === RESULTS.GRANTED) return true;
+
+  if (result === RESULTS.BLOCKED) {
+    Alert.alert(
+      'Location Permission',
+      'Permission is blocked. Enable it from Settings.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Open Settings', onPress: () => openSettings() },
+      ],
+    );
+  }
+
+  return false;
+};
+
+export const isDeviceLocationEnabled = async (): Promise<boolean> => {
+  try {
+    return await DeviceInfo.isLocationEnabled();
+  } catch (error) {
+    console.log('isDeviceLocationEnabled error', error);
+    return false;
+  }
+};
