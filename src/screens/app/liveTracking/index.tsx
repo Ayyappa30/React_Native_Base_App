@@ -82,7 +82,7 @@ const LiveTrackingScreen: React.FC<any> = ({ navigation }) => {
       stopTracking();
     };
   }, []);
-
+  console.log('testing');
   return (
     <BaseContainer
       headerChild={
