@@ -499,7 +499,7 @@ const DropDownDrawerItem = ({
 
 const DrawerDesign = (props: any) => {
   const {navigation} = props;
-  const {userDetails} = useAppSelector(state => state?.auth);
+  const {userDetails} = useAppSelector(state => state?.common);
   const currentRoute = useNavigationState(state => {
     const activeRoute = state.routes[state.index];
     if (activeRoute.state) {
@@ -527,7 +527,7 @@ const DrawerDesign = (props: any) => {
   const supportIcon = currentRoute === 'support' ? <Support2 /> : <Support1 />;
 
   const dashboardIcon =
-    currentRoute === 'home' ? <Dashboard2 /> : <Dashboard1 />;
+    currentRoute === 'dashboard' ? <Dashboard2 /> : <Dashboard1 />;
   return (
     <DrawerContentScrollView
       {...props}
@@ -547,14 +547,14 @@ const DrawerDesign = (props: any) => {
         contentContainerStyle={styles.contentContainer}>
         <DrawerItem
           label="Dashboard"
-          onPress={() => navigation.navigate('home')}
+          onPress={() => navigation.navigate('dashboard')}
           icon={() => dashboardIcon}
           labelStyle={
-            currentRoute === 'home'
+            currentRoute === 'dashboard'
               ? styles.activeLabelStyle
               : styles.labelStyle
           }
-          style={currentRoute === 'home' && styles.activeItem}
+          style={currentRoute === 'dashboard' && styles.activeItem}
         />
 
         {userDetails?.pillar === 'diffusion' && (

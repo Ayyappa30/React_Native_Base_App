@@ -1,6 +1,6 @@
 const STRINGS = {
   header: 'Hello',
-  // use Constant strings here...
+  user: 'user',
 };
 
-export { STRINGS };
+export {STRINGS};

@@ -11,8 +11,6 @@ import {
 } from 'react-native';
 
 // svg icons
-import Eye from '../../assets/svg/login/eye.svg';
-import EyeCross from '../../assets/svg/login/eyeCross.svg';
 
 // Styles and themes
 import {COLORS} from '../../themes';
@@ -127,7 +125,6 @@ const InputField: React.FC<InputProps> = ({
               onPress={() => setShow(!show)}
               style={styles.icon}
               activeOpacity={0.5}>
-              {show ? <EyeCross /> : <Eye />}
             </TouchableOpacity>
           ) : (
             rightIcon && (

@@ -1,7 +1,15 @@
-//common
+import Biometrics from '../screens/auth/common/biometrics';
 import Onboarding from '../screens/auth/common/onboarding';
+import FarmerAccount from '../screens/app/profile';
+import FarmerDashboard from '../screens/app/dashboard';
+import LiveTrackingScreen from '../screens/app/liveTracking';
+import BottomTab from './bottomTab';
 
 export default {
-  //common
+  Biometrics,
+  FarmerAccount,
+  BottomTab,
+  FarmerDashboard,
+  LiveTrackingScreen,
   Onboarding,
 };

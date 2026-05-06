@@ -18,16 +18,9 @@ import {useAppDispatch} from '../../../redux/hooks';
 import {
   resetAuthStates,
   updateInitialRouteName,
-} from '../../../redux/slices/authSlice';
-import {getProfileRequest} from '../../../redux/slices/commonSlice';
-import {resetTraceData} from '../../../redux/slices/main/fieldOfficer/trace/ttpDataSlice';
+} from '../../../redux/slices/commonSlice';
 
 // svg icons
-import Designation from '../../../assets/svg/profile/designation.svg';
-import Inbox from '../../../assets/svg/profile/inbox.svg';
-import Location from '../../../assets/svg/profile/location.svg';
-import Phone from '../../../assets/svg/profile/phone.svg';
-import Edit from '../../../assets/svg/training/edit_1.svg';
 
 // custom components
 import BaseContainer from '../../../components/baseContainer';
@@ -61,23 +54,22 @@ const Farmer_Profile: React.FC = () => {
   // state
   const [userDetails, setUserDetails] = useState<any>(null);
 
-  const getProfileDetails = () => {
-    dispatch(
-      getProfileRequest({
-        data: {},
-        async callBack(response: any) {
-          setUserDetails(response);
-        },
-        async errCallBack(response: any) {
-          console.log('errr');
-        },
-      }),
-    );
-  };
+  // const getProfileDetails = () => {
+  //   dispatch(
+  //     getProfileRequest({
+  //       data: {},
+  //       async callBack(response: any) {
+  //         setUserDetails(response);
+  //       },
+  //       async errCallBack(response: any) {
+  //         console.log('errr');
+  //       },
+  //     }),
+  //   );
+  // };
 
   useFocusEffect(
     useCallback(() => {
-      getProfileDetails();
     }, []),
   );
 
@@ -89,12 +81,6 @@ const Farmer_Profile: React.FC = () => {
         <NavigationHeader
           title="Profile"
           navigation={navigation}
-          rightIcon={<Edit />}
-          onRightIconPress={() =>
-            navigation.navigate('farmer_editProfile', {
-              data: userDetails,
-            })
-          }
         />
       }
       bodyChildren={
@@ -103,14 +89,6 @@ const Farmer_Profile: React.FC = () => {
             style={styles.container}
             contentContainerStyle={styles.bodyContentContainer}>
             <View style={styles.container_1}>
-              {/* <View style={{flexDirection: 'row', justifyContent: 'flex-end'}}>
-                <TouchableOpacity
-                  activeOpacity={0.5}
-                  hitSlop={15}
-                  onPress={() => navigation.navigate('farmer_editProfile')}>
-                  <Edit />
-                </TouchableOpacity>
-              </View> */}
               <View style={styles.container_2}>
                 <View>
                   {userDetails?.profilePicUrl ? (
@@ -144,25 +122,25 @@ const Farmer_Profile: React.FC = () => {
               <View>
                 <View style={styles.detailsContainer}>
                   <RenderDetails
-                    icon={<Inbox />}
+                    icon={null}
                     label="Email"
                     value={userDetails?.email}
                   />
 
                   <RenderDetails
-                    icon={<Phone />}
+                    icon={null}
                     label="Contact Number"
                     value={userDetails?.mobile}
                   />
 
                   <RenderDetails
-                    icon={<Designation />}
+                    icon={null}
                     label="IC Number"
                     value={userDetails?.icNumber}
                   />
 
                   <RenderDetails
-                    icon={<Location />}
+                    icon={null}
                     label="Location"
                     value={
                       userDetails?.address
@@ -181,13 +159,12 @@ const Farmer_Profile: React.FC = () => {
             <Button
               label="Log Out"
               onPress={() => {
-                showToast('success', 'Farmer logged out!', '');
-                dispatch(updateInitialRouteName('role_selection'));
-                dispatch(resetAuthStates(false));
-                dispatch(resetTraceData(true));
+                showToast('success', 'User logged out!', '');
+                dispatch(updateInitialRouteName('onboarding'));
+                dispatch(resetAuthStates());
                 navigation.reset({
                   index: 0,
-                  routes: [{name: 'role_selection'}],
+                  routes: [{name: 'onboarding'}],
                 });
               }}
             />

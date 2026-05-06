@@ -2,10 +2,6 @@ import React from 'react';
 import {Text, View} from 'react-native';
 import Toast from 'react-native-toast-message';
 
-import WhiteClose from '../../assets/svg/common/white_close.svg';
-import Close from '../../assets/svg/toast/close.svg';
-import CloseRed from '../../assets/svg/toast/closeRed.svg';
-import Tick from '../../assets/svg/toast/tick.svg';
 
 import {COLORS} from '../../themes';
 import {styles} from './styles';
@@ -14,7 +10,6 @@ const toastConfig = {
   success: ({text1, text2, props}: any) => (
     <View style={styles.successContainer}>
       <View style={styles.iconContainer}>
-        <Tick />
       </View>
       <View style={styles.textContainer}>
         <Text numberOfLines={2} style={styles.successText}>
@@ -27,7 +22,6 @@ const toastConfig = {
         )}
       </View>
       <View style={styles.closeIconContainer}>
-        <Close />
       </View>
     </View>
   ),
@@ -38,7 +32,6 @@ const toastConfig = {
         {backgroundColor: COLORS.red_1, borderColor: COLORS.red_2},
       ]}>
       <View style={styles.iconContainer}>
-        <CloseRed />
       </View>
       <View style={styles.textContainer}>
         <Text style={[styles.successText, {color: COLORS.white}]}>{text1}</Text>
@@ -49,7 +42,6 @@ const toastConfig = {
         )}
       </View>
       <View style={styles.closeIconContainer}>
-        <WhiteClose />
       </View>
     </View>
   ),

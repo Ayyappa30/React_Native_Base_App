@@ -68,7 +68,7 @@ const Button: React.FC<ButtonProps> = ({
   const textStyles = getTextStyles();
 
   const buttonOnpress = () => {
-    crashlytics().log(`BUTTON PRESSED   :  ${label}`);
+    // crashlytics().log(`BUTTON PRESSED   :  ${label}`);
     Keyboard.dismiss();
     onPress();
   };

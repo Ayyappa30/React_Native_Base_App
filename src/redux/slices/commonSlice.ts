@@ -1,86 +1,184 @@
-//redux
-import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import APIKit from '../../apiServices';
-import { API_END_POINTS } from '../../apiServices/apiEndpoint';
-import { generateQuery } from '../../utility/common';
+import axios from 'axios';
+import {createAsyncThunk, createSlice, PayloadAction} from '@reduxjs/toolkit';
 
-//Api calls
-export const getAllDropdownOptions: any = createAsyncThunk(
-  'getAllDropdownOptions',
+import {STORAGE_KEYS} from '../../constants/storage';
+import {LatLngPoint} from '../../types/liveTracking';
+import {
+  getStorageValue,
+  removeStorageValue,
+  setStorageValue,
+} from '../../utility/asyncstorage';
+import {decodePolyline} from '../../utility/mapPolyline';
+import {getGoogleMapsApiKey} from '../../utility/googleMapsConfig';
+
+const GOOGLE_DIRECTIONS_API_URL =
+  'https://maps.googleapis.com/maps/api/directions/json';
+const DEFAULT_INITIAL_ROUTE = 'onboarding';
+
+type UserDetails = {
+  id?: string | number;
+  name?: string;
+  email?: string;
+  mobile?: string;
+  [key: string]: any;
+};
+
+interface CommonState {
+  accessToken: string;
+  authIsLoading: boolean;
+  initialRouteName: string;
+  isAppLockEnabled: boolean;
+  isAuthenticated: boolean;
+  isHydrated: boolean;
+  userDetails: UserDetails | null;
+}
+
+const initialState: CommonState = {
+  accessToken: '',
+  authIsLoading: false,
+  initialRouteName: DEFAULT_INITIAL_ROUTE,
+  isAppLockEnabled: false,
+  isAuthenticated: false,
+  isHydrated: false,
+  userDetails: null,
+};
+
+const persistInitialRoute = async (routeName: string) => {
+  await setStorageValue(STORAGE_KEYS.INITIAL_ROUTE, routeName);
+};
+
+export const bootstrapAuth = createAsyncThunk('common/bootstrapAuth', async () => {
+  const accessToken = (await getStorageValue(STORAGE_KEYS.ACCESS_TOKEN)) || '';
+  const userDetailsRaw = await getStorageValue(STORAGE_KEYS.USER_DETAILS);
+  const initialRouteName =
+    (await getStorageValue(STORAGE_KEYS.INITIAL_ROUTE)) ||
+    DEFAULT_INITIAL_ROUTE;
+
+  return {
+    accessToken,
+    initialRouteName,
+    userDetails: userDetailsRaw ? JSON.parse(userDetailsRaw) : null,
+  };
+});
+
+export const logoutRequest = createAsyncThunk('common/logout', async () => {
+  await removeStorageValue(STORAGE_KEYS.ACCESS_TOKEN);
+  await removeStorageValue(STORAGE_KEYS.USER_DETAILS);
+  await removeStorageValue(STORAGE_KEYS.INITIAL_ROUTE);
+
+  return true;
+});
+
+export const getRouteCoordinates: any = createAsyncThunk(
+  'common/getRouteCoordinates',
   async (
-    data: {
-      query: any;
-      callBack: (response: any) => void;
-      errCallBack: (response: any) => void;
+    payload: {
+      data: {
+        destination: LatLngPoint;
+        origin: LatLngPoint;
+      };
+      callBack?: (response: LatLngPoint[]) => void;
+      errCallBack?: (response: any) => void;
     },
     thunkAPI,
   ) => {
     try {
-      let query = '';
-      if (Object.keys(data?.query)?.length !== 0) {
-        query = generateQuery(data?.query);
+      const googleMapsApiKey = await getGoogleMapsApiKey();
+
+      const directionsResponse = await axios.get(GOOGLE_DIRECTIONS_API_URL, {
+        params: {
+          destination: `${payload.data.destination.latitude},${payload.data.destination.longitude}`,
+          key: googleMapsApiKey,
+          mode: 'driving',
+          origin: `${payload.data.origin.latitude},${payload.data.origin.longitude}`,
+        },
+        timeout: 30000,
+      });
+
+      const route = directionsResponse?.data?.routes?.[0];
+      const routeSteps = route?.legs?.[0]?.steps ?? [];
+
+      if (!routeSteps.length) {
+        throw new Error('No road route returned from Google Directions API.');
       }
-      const response: any = await APIKit().get(
-        `${API_END_POINTS.getAllDropdownOptions}?${query}`,
+
+      const routeCoordinates = routeSteps.flatMap(
+        (step: {polyline?: {points?: string}}) =>
+          step?.polyline?.points ? decodePolyline(step.polyline.points) : [],
       );
-      if (response?.status === 200 || response?.status === 201) {
-        return response.data;
+
+      if (!routeCoordinates.length) {
+        throw new Error(
+          'Google returned a route, but no step coordinates were available.',
+        );
       }
+
+      payload.callBack?.(routeCoordinates);
+      return routeCoordinates;
     } catch (error: any) {
-      return thunkAPI.rejectWithValue(error?.message ?? 'Unknown error');
+      const message = error?.message ?? 'Unknown error';
+      payload.errCallBack?.(message);
+      return thunkAPI.rejectWithValue(message);
     }
   },
 );
 
-// Define the initial state
-interface CommonState {
-  isLoading: boolean;
-  role: string;
-  isAppLockEnabled: boolean;
-  dropDownOptions: any;
-  collectionCenters: any;
-}
-
-const initialState: CommonState = {
-  isLoading: false,
-  role: '',
-  isAppLockEnabled: false,
-  dropDownOptions: null,
-  collectionCenters: [],
-};
-
-// Slice
 const commonSlice = createSlice({
   name: 'common',
   initialState,
   reducers: {
-    updateRole: (state, action: PayloadAction<string>) => {
-      state.role = action.payload;
+    resetAuthStates: state => {
+      state.accessToken = '';
+      state.authIsLoading = false;
+      state.initialRouteName = DEFAULT_INITIAL_ROUTE;
+      state.isAuthenticated = false;
+      state.userDetails = null;
+      void removeStorageValue(STORAGE_KEYS.ACCESS_TOKEN);
+      void removeStorageValue(STORAGE_KEYS.USER_DETAILS);
+      void removeStorageValue(STORAGE_KEYS.INITIAL_ROUTE);
     },
     updateAppLockStatus: (state, action: PayloadAction<boolean>) => {
       state.isAppLockEnabled = action.payload;
     },
-    updateCollectionCenters: (state, action: PayloadAction<any>) => {
-      state.collectionCenters = action.payload;
+    updateInitialRouteName: (state, action: PayloadAction<string>) => {
+      state.initialRouteName = action.payload;
+      void persistInitialRoute(action.payload);
     },
   },
   extraReducers: builder => {
-    builder
-      .addCase(getAllDropdownOptions.pending, state => {
-        state.isLoading = true;
-      })
-      .addCase(getAllDropdownOptions.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.dropDownOptions = action.payload;
-      })
-      .addCase(getAllDropdownOptions.rejected, state => {
-        state.isLoading = false;
-      });
+    builder.addCase(bootstrapAuth.pending, state => {
+      state.authIsLoading = true;
+    });
+    builder.addCase(bootstrapAuth.fulfilled, (state, action) => {
+      state.accessToken = action.payload.accessToken;
+      state.authIsLoading = false;
+      state.initialRouteName = action.payload.initialRouteName;
+      state.isAuthenticated = !!action.payload.accessToken;
+      state.isHydrated = true;
+      state.userDetails = action.payload.userDetails;
+    });
+    builder.addCase(bootstrapAuth.rejected, state => {
+      state.authIsLoading = false;
+      state.isHydrated = true;
+    });
+
+    builder.addCase(logoutRequest.pending, state => {
+      state.authIsLoading = true;
+    });
+    builder.addCase(logoutRequest.fulfilled, state => {
+      state.accessToken = '';
+      state.authIsLoading = false;
+      state.initialRouteName = DEFAULT_INITIAL_ROUTE;
+      state.isAuthenticated = false;
+      state.userDetails = null;
+    });
+    builder.addCase(logoutRequest.rejected, state => {
+      state.authIsLoading = false;
+    });
   },
 });
 
-// Export actions and reducer
-export const { updateRole, updateAppLockStatus, updateCollectionCenters } =
+export const {resetAuthStates, updateAppLockStatus, updateInitialRouteName} =
   commonSlice.actions;
 
 export default commonSlice.reducer;
