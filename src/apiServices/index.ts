@@ -1,11 +1,14 @@
 import { BASE_API_URL } from '@env';
-import crashlytics from '@react-native-firebase/crashlytics';
+// import crashlytics from '@react-native-firebase/crashlytics';
 import axios from 'axios';
 import { getAuthStates } from '../redux/selectors';
 
 function APIKit(url = BASE_API_URL, isMultipart = false) {
-  console.log(BASE_API_URL);
-  const SERVER_API = BASE_API_URL;
+  const SERVER_API = (url ?? BASE_API_URL ?? '').trim();
+
+  if (!SERVER_API) {
+    throw new Error('BASE_API_URL is missing. Check your .env and restart Metro with --reset-cache.');
+  }
 
   const Kit = axios.create({
     baseURL: SERVER_API,

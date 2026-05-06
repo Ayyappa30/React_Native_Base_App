@@ -7,4 +7,5 @@ export const API_END_POINTS = {
   createOrResetPasswordRequest: 'auth/password',
   changePasswordRequest: 'auth/change-password',
   signupRequest: 'auth/signup',
+  DummyAPi: 'Todos',
 };

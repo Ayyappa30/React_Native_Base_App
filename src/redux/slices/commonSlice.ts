@@ -1,15 +1,17 @@
 import axios from 'axios';
-import {createAsyncThunk, createSlice, PayloadAction} from '@reduxjs/toolkit';
+import { createAsyncThunk, createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-import {STORAGE_KEYS} from '../../constants/storage';
-import {LatLngPoint} from '../../types/liveTracking';
+import { STORAGE_KEYS } from '../../constants/storage';
+import { LatLngPoint } from '../../types/liveTracking';
 import {
   getStorageValue,
   removeStorageValue,
   setStorageValue,
 } from '../../utility/asyncstorage';
-import {decodePolyline} from '../../utility/mapPolyline';
-import {getGoogleMapsApiKey} from '../../utility/googleMapsConfig';
+import { decodePolyline } from '../../utility/mapPolyline';
+import { getGoogleMapsApiKey } from '../../utility/googleMapsConfig';
+import APIKit from '../../apiServices';
+import { API_END_POINTS } from '../../apiServices/apiEndpoint';
 
 const GOOGLE_DIRECTIONS_API_URL =
   'https://maps.googleapis.com/maps/api/directions/json';
@@ -23,43 +25,37 @@ type UserDetails = {
   [key: string]: any;
 };
 
-interface CommonState {
-  accessToken: string;
-  authIsLoading: boolean;
-  initialRouteName: string;
-  isAppLockEnabled: boolean;
-  isAuthenticated: boolean;
-  isHydrated: boolean;
-  userDetails: UserDetails | null;
-}
-
-const initialState: CommonState = {
-  accessToken: '',
-  authIsLoading: false,
-  initialRouteName: DEFAULT_INITIAL_ROUTE,
-  isAppLockEnabled: false,
-  isAuthenticated: false,
-  isHydrated: false,
-  userDetails: null,
-};
+// const initialState: CommonState = {
+//   accessToken: '',
+//   authIsLoading: false,
+//   initialRouteName: DEFAULT_INITIAL_ROUTE,
+//   isAppLockEnabled: false,
+//   isAuthenticated: false,
+//   isHydrated: false,
+//   userDetails: null,
+// };
 
 const persistInitialRoute = async (routeName: string) => {
   await setStorageValue(STORAGE_KEYS.INITIAL_ROUTE, routeName);
 };
 
-export const bootstrapAuth = createAsyncThunk('common/bootstrapAuth', async () => {
-  const accessToken = (await getStorageValue(STORAGE_KEYS.ACCESS_TOKEN)) || '';
-  const userDetailsRaw = await getStorageValue(STORAGE_KEYS.USER_DETAILS);
-  const initialRouteName =
-    (await getStorageValue(STORAGE_KEYS.INITIAL_ROUTE)) ||
-    DEFAULT_INITIAL_ROUTE;
+export const bootstrapAuth = createAsyncThunk(
+  'common/bootstrapAuth',
+  async () => {
+    const accessToken =
+      (await getStorageValue(STORAGE_KEYS.ACCESS_TOKEN)) || '';
+    const userDetailsRaw = await getStorageValue(STORAGE_KEYS.USER_DETAILS);
+    const initialRouteName =
+      (await getStorageValue(STORAGE_KEYS.INITIAL_ROUTE)) ||
+      DEFAULT_INITIAL_ROUTE;
 
-  return {
-    accessToken,
-    initialRouteName,
-    userDetails: userDetailsRaw ? JSON.parse(userDetailsRaw) : null,
-  };
-});
+    return {
+      accessToken,
+      initialRouteName,
+      userDetails: userDetailsRaw ? JSON.parse(userDetailsRaw) : null,
+    };
+  },
+);
 
 export const logoutRequest = createAsyncThunk('common/logout', async () => {
   await removeStorageValue(STORAGE_KEYS.ACCESS_TOKEN);
@@ -103,7 +99,7 @@ export const getRouteCoordinates: any = createAsyncThunk(
       }
 
       const routeCoordinates = routeSteps.flatMap(
-        (step: {polyline?: {points?: string}}) =>
+        (step: { polyline?: { points?: string } }) =>
           step?.polyline?.points ? decodePolyline(step.polyline.points) : [],
       );
 
@@ -122,7 +118,54 @@ export const getRouteCoordinates: any = createAsyncThunk(
     }
   },
 );
+export const dummyApi: any = createAsyncThunk(
+  'getAllDummyData',
+  async (
+    data: {
+      query: any;
+      callBack: (response: any) => void;
+      errCallBack: (response: any) => void;
+    },
+    thunkAPI,
+  ) => {
+    try {
+      const response: any = await APIKit().get(`${API_END_POINTS.DummyAPi}`);
+      if (response?.status === 200 || response?.status === 201) {
+        console.log('response', response);
+        return response.data;
+      }
+    } catch (error: any) {
+      return thunkAPI.rejectWithValue(error?.message ?? 'Unknown error');
+    }
+  },
+);
 
+// Define the initial state
+interface CommonState {
+  isLoading: boolean;
+  role: string;
+  isAppLockEnabled: boolean;
+  dropDownOptions: any;
+  collectionCenters: any;
+  dummyData: any[];
+}
+
+const initialState: any = {
+  isLoading: false,
+  role: '',
+  isAppLockEnabled: false,
+  dropDownOptions: null,
+  collectionCenters: [],
+  dummyData: [],
+  accessToken: '',
+  authIsLoading: false,
+  initialRouteName: '',
+  isAuthenticated: false,
+  isHydrated: false,
+  userDetails: null,
+};
+
+// Slice
 const commonSlice = createSlice({
   name: 'common',
   initialState,
@@ -146,39 +189,21 @@ const commonSlice = createSlice({
     },
   },
   extraReducers: builder => {
-    builder.addCase(bootstrapAuth.pending, state => {
-      state.authIsLoading = true;
-    });
-    builder.addCase(bootstrapAuth.fulfilled, (state, action) => {
-      state.accessToken = action.payload.accessToken;
-      state.authIsLoading = false;
-      state.initialRouteName = action.payload.initialRouteName;
-      state.isAuthenticated = !!action.payload.accessToken;
-      state.isHydrated = true;
-      state.userDetails = action.payload.userDetails;
-    });
-    builder.addCase(bootstrapAuth.rejected, state => {
-      state.authIsLoading = false;
-      state.isHydrated = true;
-    });
-
-    builder.addCase(logoutRequest.pending, state => {
-      state.authIsLoading = true;
-    });
-    builder.addCase(logoutRequest.fulfilled, state => {
-      state.accessToken = '';
-      state.authIsLoading = false;
-      state.initialRouteName = DEFAULT_INITIAL_ROUTE;
-      state.isAuthenticated = false;
-      state.userDetails = null;
-    });
-    builder.addCase(logoutRequest.rejected, state => {
-      state.authIsLoading = false;
-    });
+    builder
+      .addCase(dummyApi.pending, state => {
+        state.isLoading = true;
+      })
+      .addCase(dummyApi.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.dummyData = Array.isArray(action.payload) ? action.payload : [];
+      })
+      .addCase(dummyApi.rejected, state => {
+        state.isLoading = false;
+      });
   },
 });
 
-export const {resetAuthStates, updateAppLockStatus, updateInitialRouteName} =
+export const { resetAuthStates, updateAppLockStatus, updateInitialRouteName } =
   commonSlice.actions;
 
 export default commonSlice.reducer;

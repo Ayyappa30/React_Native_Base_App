@@ -11,9 +11,9 @@ import {
 } from 'react-native';
 
 // Styles and themes
-import crashlytics from '@react-native-firebase/crashlytics';
-import {COLORS} from '../../themes';
-import {styles} from './styles';
+// import crashlytics from '@react-native-firebase/crashlytics';
+import { COLORS } from '../../themes';
+import { styles } from './styles';
 
 interface ButtonProps {
   label?: string;
@@ -40,12 +40,12 @@ const Button: React.FC<ButtonProps> = ({
     if (type == 'filled') {
       baseStyle = [
         styles.filledButton,
-        {backgroundColor: disabled ? COLORS.gray_4 : COLORS.primary},
+        { backgroundColor: disabled ? COLORS.gray_4 : COLORS.primary },
       ];
     } else if (type == 'outlined') {
       baseStyle = [
         styles.outlinedButton,
-        {backgroundColor: disabled ? COLORS.gray_4 : COLORS.white},
+        { backgroundColor: disabled ? COLORS.gray_4 : COLORS.white },
       ];
     }
 
@@ -58,7 +58,7 @@ const Button: React.FC<ButtonProps> = ({
     if (type == 'filled') {
       baseStyle = styles.textStyle;
     } else if (type == 'outlined') {
-      baseStyle = [styles.textStyle, {color: COLORS.primary}];
+      baseStyle = [styles.textStyle, { color: COLORS.primary }];
     }
 
     return [baseStyle, labelStyle];
@@ -78,7 +78,8 @@ const Button: React.FC<ButtonProps> = ({
       activeOpacity={loader ? 1 : 0.5}
       style={buttonStyles}
       disabled={disabled}
-      onPress={loader ? () => {} : buttonOnpress}>
+      onPress={loader ? () => {} : buttonOnpress}
+    >
       {loader ? (
         <ActivityIndicator
           size="small"
