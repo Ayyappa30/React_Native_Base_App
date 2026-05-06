@@ -46,6 +46,7 @@ function App() {
             <SafeAreaView style={{ flex: 1 }}>
               <NavigationContainer>
                 <StatusBar barStyle="dark-content" />
+                <InternetChecker />
                 <RootNavigator />
               </NavigationContainer>
             </SafeAreaView>

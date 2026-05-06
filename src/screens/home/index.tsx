@@ -91,9 +91,6 @@ const Home: React.FC<any> = color => {
         backgroundColor: color.color === 'dark' ? 'black' : 'white',
       }}
     >
-      <Text style={{ color: color.color === 'dark' ? 'white' : 'black' }}>
-        Hello World!!
-      </Text>
       {pickedImage.uri &&
         (pickedImage.type.includes('image/jpeg') ||
           pickedImage.type.includes('image/png')) && (
