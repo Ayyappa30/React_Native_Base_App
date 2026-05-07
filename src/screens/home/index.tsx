@@ -1,6 +1,13 @@
 // core
 import React, { useEffect, useState } from 'react';
-import { FlatList, Image, Pressable, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  Image,
+  Pressable,
+  Text,
+  View,
+} from 'react-native';
 
 import { checkLocationPermission } from '../../utility/permissions';
 import { fetchLocation, reverseGeocode } from '../../utility/locationService';
@@ -13,8 +20,10 @@ import StripePayment from '../../components/stripePayment/StripePayment';
 const Home: React.FC<any> = color => {
   console.log('color<><', color.color);
   const dispatch = useAppDispatch();
-  const dummyData = useAppSelector(state => state.common.dummyData);
+  const { dummyData, isLoading } = useAppSelector(state => state.common);
+  console.log('isLoading', isLoading);
   const [getLocation, setGetLocation] = useState<any>();
+  const [loading, setLoading] = useState<any>();
   const latitude = 12.9470105;
   const longitude = 80.1998267;
   const [pickedImage, setPickedImage] = useState<any>({});
@@ -67,6 +76,14 @@ const Home: React.FC<any> = color => {
     }
   };
   console.log('pickedImage', pickedImage);
+
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size={'large'} color={'blue'} />
+      </View>
+    );
+  }
   return (
     // <BaseContainer
     //   headerChildStyle={{ flex: 0.1 }}
