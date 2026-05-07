@@ -108,9 +108,9 @@ const Home: React.FC<any> = color => {
         backgroundColor: color.color === 'dark' ? 'black' : 'white',
       }}
     >
-      {pickedImage.uri &&
-        (pickedImage.type.includes('image/jpeg') ||
-          pickedImage.type.includes('image/png')) && (
+      {pickedImage?.uri &&
+        (pickedImage?.type.includes('image/jpeg') ||
+          pickedImage?.type.includes('image/png')) && (
           <View
             style={{
               width: '90%',
