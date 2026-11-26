@@ -1,4 +1,4 @@
-import {Alert, Platform} from 'react-native';
+import { Alert, PermissionsAndroid, Platform } from 'react-native';
 import {
   check,
   openSettings,
@@ -17,8 +17,8 @@ const showLocationBlockedAlert = () => {
     'Location permission required',
     'Please enable location permission from settings to show your current location on the map.',
     [
-      {text: 'Cancel', style: 'cancel'},
-      {text: 'Open Settings', onPress: () => openSettings()},
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Open Settings', onPress: () => openSettings() },
     ],
   );
 };
@@ -27,7 +27,7 @@ const showLocationDeniedAlert = () => {
   Alert.alert(
     'Location permission needed',
     'Allow location access so we can center the map on your current location and simulate technician tracking.',
-    [{text: 'OK'}],
+    [{ text: 'OK' }],
   );
 };
 
@@ -56,4 +56,18 @@ export const promptForLocationPermission = async (): Promise<boolean> => {
 
   showLocationDeniedAlert();
   return false;
+};
+
+export const requestLocationPermission = async () => {
+  if (Platform.OS === 'android') {
+    const granted = await PermissionsAndroid.requestMultiple([
+      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+      PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+      PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION,
+    ]);
+
+    return granted['android.permission.ACCESS_FINE_LOCATION'] === 'granted';
+  }
+
+  return true;
 };

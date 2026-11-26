@@ -36,6 +36,7 @@ const RootNavigator = () => {
     </SafeAreaView>
   );
 };
+console.log('__DEV__', __DEV__);
 
 function App() {
   return (

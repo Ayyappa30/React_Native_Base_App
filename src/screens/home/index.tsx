@@ -9,15 +9,22 @@ import {
   View,
 } from 'react-native';
 
-import { checkLocationPermission } from '../../utility/permissions';
-import { fetchLocation, reverseGeocode } from '../../utility/locationService';
+import {
+  fetchLocation,
+  reverseGeocode,
+  startBackgroundRideTracking,
+  stopBackgroundRideTracking,
+} from '../../utility/locationService';
 import { documentPicker } from '../../utility/documentPicker';
 import { types } from '@react-native-documents/picker';
 import { dummyApi } from '../../redux/slices/commonSlice';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import StripePayment from '../../components/stripePayment/StripePayment';
+import { getStorageValue, setStorageValue } from '../../utility/asyncstorage';
+import { STORAGE_KEYS } from '../../constants/storage';
 
 const Home: React.FC<any> = color => {
+  const technicianId = 'TECH_123';
   console.log('color<><', color.color);
   const dispatch = useAppDispatch();
   const { dummyData, isLoading } = useAppSelector(state => state.common);
@@ -27,8 +34,20 @@ const Home: React.FC<any> = color => {
   const latitude = 12.9470105;
   const longitude = 80.1998267;
   const [pickedImage, setPickedImage] = useState<any>({});
+  const [isRideStarted, setIsRideStarted] = useState(false);
+  const [technicianLiveLocation, setTechnicianLiveLocation] =
+    useState<any>(null);
 
   useEffect(() => {
+    const hydrateRideState = async () => {
+      try {
+        const savedRideState = await getStorageValue(STORAGE_KEYS.RIDE_STARTED);
+        setIsRideStarted(savedRideState === 'true');
+      } catch (error) {
+        console.log('hydrateRideState error', error);
+      }
+    };
+
     const funlocation = async () => {
       try {
         const location = await fetchLocation();
@@ -38,6 +57,7 @@ const Home: React.FC<any> = color => {
         console.log('err', err);
       }
     };
+    hydrateRideState();
     funlocation();
     // const reverseGeo = async () => {
     //   try {
@@ -74,6 +94,37 @@ const Home: React.FC<any> = color => {
     } catch (err) {
       console.log('responseData_API error', err);
     }
+  };
+  const handleStartRide = async () => {
+    try {
+      const started = await startBackgroundRideTracking({
+        technicianId,
+        onLocation: payload => {
+          setTechnicianLiveLocation(payload);
+          console.log('ride_location_update', payload);
+          // TODO: call backend API here to send live location
+          // await APIKit().post(`/rides/${rideId}/location`, payload);
+        },
+        onError: error => {
+          console.log('ride_tracking_error', error);
+        },
+      });
+
+      if (!started) {
+        return;
+      }
+
+      setIsRideStarted(true);
+      await setStorageValue(STORAGE_KEYS.RIDE_STARTED, 'true');
+    } catch (error) {
+      console.log('start_ride_error', error);
+    }
+  };
+
+  const handleStopRide = async () => {
+    await stopBackgroundRideTracking();
+    setIsRideStarted(false);
+    await setStorageValue(STORAGE_KEYS.RIDE_STARTED, 'false');
   };
   console.log('pickedImage', pickedImage);
 
@@ -152,6 +203,29 @@ const Home: React.FC<any> = color => {
       >
         <Text style={{ color: 'white' }}>API</Text>
       </Pressable>
+      <Pressable
+        onPress={isRideStarted ? handleStopRide : handleStartRide}
+        style={{
+          borderRadius: 10,
+          backgroundColor: isRideStarted ? '#d93025' : '#198754',
+          padding: 10,
+          width: '90%',
+          alignItems: 'center',
+          marginVertical: 12,
+        }}
+      >
+        <Text style={{ color: 'white' }}>
+          {isRideStarted ? 'Stop Ride' : 'Start Ride'}
+        </Text>
+      </Pressable>
+      {!!technicianLiveLocation && (
+        <View style={{ width: '90%', marginBottom: 12 }}>
+          <Text style={{ color: color.color === 'dark' ? 'white' : 'black' }}>
+            Technician: {technicianLiveLocation.latitude?.toFixed(6)},{' '}
+            {technicianLiveLocation.longitude?.toFixed(6)}
+          </Text>
+        </View>
+      )}
 
       <StripePayment
         amount={5000}

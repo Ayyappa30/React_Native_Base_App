@@ -1,10 +1,46 @@
 import { Alert, Linking, Platform } from 'react-native';
 import { openSettings } from 'react-native-permissions';
+import BackgroundGeolocation, {
+  Location,
+  Subscription,
+  State,
+} from 'react-native-background-geolocation';
 import {
   checkLocationPermission,
   isDeviceLocationEnabled,
 } from './permissions';
 import Geolocation from '@react-native-community/geolocation';
+import BackgroundService from 'react-native-background-actions';
+import axios from 'axios';
+
+const API_URL = 'http://192.168.1.98:3000/location';
+
+export const sendLocationToServer = async ({
+  technicianId = 'TECH_123',
+}: {
+  technicianId?: string;
+}) => {
+  Geolocation.getCurrentPosition(
+    async position => {
+      const { latitude, longitude } = position.coords;
+
+      try {
+        await axios.post(API_URL, {
+          technicianId,
+          latitude,
+          longitude,
+          timestamp: Date.now(),
+        });
+
+        console.log('Location sent:', latitude, longitude);
+      } catch (error) {
+        console.log('API error:', error);
+      }
+    },
+    error => console.log('Geo error:', error),
+    { enableHighAccuracy: true },
+  );
+};
 
 const getCurrentPositionOptions = {
   enableHighAccuracy: true,
@@ -18,7 +54,7 @@ const watchPositionOptions = {
   timeout: 30000,
   maximumAge: 0,
   enableHighAccuracy: true,
-  distanceFilter: 10,
+  distanceFilter: 0,
   useSignificantChanges: false,
 };
 
@@ -118,6 +154,295 @@ export const watchUserLocation = (success, error) => {
 
 export const stopWatchingLocation = (watchId: number) => {
   Geolocation.clearWatch(watchId);
+};
+
+type RideLocationPayload = {
+  latitude: number;
+  longitude: number;
+  accuracy?: number;
+  heading?: number;
+  speed?: number;
+  timestamp: number;
+};
+
+type StartRideTrackingOptions = {
+  onLocation: (payload: RideLocationPayload) => void;
+  onError?: (error: any) => void;
+};
+
+let activeRideWatchId: number | null = null;
+let bgGeoSubscriptions: Subscription[] = [];
+let activeRideIntervalId: ReturnType<typeof setInterval> | null = null;
+
+type StartBackgroundRideTrackingOptions = {
+  technicianId: string;
+  onLocation?: (payload: RideLocationPayload) => void;
+  onError?: (error: any) => void;
+};
+
+export const startRideTracking = async ({
+  onLocation,
+  onError,
+}: StartRideTrackingOptions) => {
+  const hasPermission = await checkLocationPermission();
+  if (!hasPermission) {
+    onError?.({ message: 'Location permission not granted' });
+    return null;
+  }
+
+  const locationEnabled = await isDeviceLocationEnabled();
+  if (!locationEnabled) {
+    onError?.({ message: 'Location service is disabled' });
+    return null;
+  }
+
+  if (activeRideWatchId !== null) {
+    Geolocation.clearWatch(activeRideWatchId);
+    activeRideWatchId = null;
+  }
+
+  activeRideWatchId = watchUserLocation(
+    position => {
+      onLocation({
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracy: position.coords.accuracy,
+        heading: position.coords.heading ?? undefined,
+        speed: position.coords.speed ?? undefined,
+        timestamp: position.timestamp,
+      });
+    },
+    error => {
+      onError?.(error);
+    },
+  );
+
+  return activeRideWatchId;
+};
+
+export const stopRideTracking = () => {
+  if (activeRideWatchId !== null) {
+    Geolocation.clearWatch(activeRideWatchId);
+    activeRideWatchId = null;
+  }
+};
+
+const sleep = time => new Promise(resolve => setTimeout(resolve, time));
+
+const backgroundTask = async () => {
+  while (BackgroundService.isRunning()) {
+    await sendLocationToServer({ technicianId: 'TECH_123' });
+
+    await sleep(10000); // 10 seconds
+  }
+};
+
+const options = {
+  taskName: 'LocationTracking',
+  taskTitle: 'Location Tracking Active',
+  taskDesc: 'Fetching location every 5 seconds',
+  taskIcon: {
+    name: 'ic_launcher',
+    type: 'mipmap',
+  },
+  color: '#ff0000',
+  parameters: {
+    delay: 5000,
+  },
+};
+
+export const startBackgroundRideTracking = async ({
+  technicianId,
+  onLocation,
+  onError,
+}: StartBackgroundRideTrackingOptions) => {
+  const hasPermission = await checkLocationPermission();
+  if (!hasPermission) {
+    onError?.({ message: 'Location permission not granted' });
+    return false;
+  }
+
+  const locationEnabled = await isDeviceLocationEnabled();
+  if (!locationEnabled) {
+    onError?.({ message: 'Location service is disabled' });
+    return false;
+  }
+
+  const initialLocation = await fetchLocation();
+  if (
+    typeof initialLocation?.latitude === 'number' &&
+    typeof initialLocation?.longitude === 'number'
+  ) {
+    const initialPayload: RideLocationPayload = {
+      latitude: initialLocation.latitude,
+      longitude: initialLocation.longitude,
+      timestamp: Date.now(),
+    };
+    await axios.post(API_URL, {
+      technicianId,
+      latitude: initialPayload.latitude,
+      longitude: initialPayload.longitude,
+      timestamp: initialPayload.timestamp,
+    });
+    onLocation?.(initialPayload);
+  }
+
+  if (activeRideWatchId !== null) {
+    if (activeRideIntervalId === null) {
+      activeRideIntervalId = setInterval(async () => {
+        try {
+          const periodicLocation = await fetchLocation();
+          if (
+            typeof periodicLocation?.latitude === 'number' &&
+            typeof periodicLocation?.longitude === 'number'
+          ) {
+            const periodicPayload: RideLocationPayload = {
+              latitude: periodicLocation.latitude,
+              longitude: periodicLocation.longitude,
+              timestamp: Date.now(),
+            };
+            await axios.post(API_URL, {
+              technicianId,
+              latitude: periodicPayload.latitude,
+              longitude: periodicPayload.longitude,
+              timestamp: periodicPayload.timestamp,
+            });
+            onLocation?.(periodicPayload);
+          }
+        } catch (error) {
+          onError?.(error);
+        }
+      }, 10000);
+    }
+    return true;
+  }
+
+  activeRideWatchId = Geolocation.watchPosition(
+    position => {
+      const payload: RideLocationPayload = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracy: position.coords.accuracy,
+        heading: position.coords.heading ?? undefined,
+        speed: position.coords.speed ?? undefined,
+        timestamp: position.timestamp,
+      };
+
+      axios
+        .post(API_URL, {
+          technicianId,
+          latitude: payload.latitude,
+          longitude: payload.longitude,
+          timestamp: payload.timestamp,
+        })
+        .catch(error => {
+          console.log('location post error', error);
+        });
+      onLocation?.(payload);
+    },
+    error => {
+      console.log('startBackgroundRideTracking watch error', error);
+      onError?.(error);
+    },
+    watchPositionOptions,
+  );
+
+  if (activeRideIntervalId === null) {
+    activeRideIntervalId = setInterval(async () => {
+      try {
+        const periodicLocation = await fetchLocation();
+        if (
+          typeof periodicLocation?.latitude === 'number' &&
+          typeof periodicLocation?.longitude === 'number'
+        ) {
+          const periodicPayload: RideLocationPayload = {
+            latitude: periodicLocation.latitude,
+            longitude: periodicLocation.longitude,
+            timestamp: Date.now(),
+          };
+          await axios.post(API_URL, {
+            technicianId,
+            latitude: periodicPayload.latitude,
+            longitude: periodicPayload.longitude,
+            timestamp: periodicPayload.timestamp,
+          });
+          onLocation?.(periodicPayload);
+        }
+      } catch (error) {
+        onError?.(error);
+      }
+    }, 10000);
+  }
+
+  return true;
+};
+
+export const stopLocationService = async () => {
+  await BackgroundService.stop();
+};
+
+export const stopBackgroundRideTracking = async () => {
+  if (activeRideWatchId !== null) {
+    Geolocation.clearWatch(activeRideWatchId);
+    activeRideWatchId = null;
+  }
+  if (activeRideIntervalId !== null) {
+    clearInterval(activeRideIntervalId);
+    activeRideIntervalId = null;
+  }
+  await stopLocationService();
+  await BackgroundGeolocation.stop();
+  bgGeoSubscriptions.forEach(subscription => subscription.remove());
+  bgGeoSubscriptions = [];
+};
+
+export const startClosedStateHttpTracking = async ({
+  technicianId,
+  rideId,
+  token,
+}: {
+  technicianId: string;
+  rideId: string;
+  token?: string;
+}) => {
+  const hasPermission = await checkLocationPermission();
+  if (!hasPermission) {
+    return false;
+  }
+
+  const locationEnabled = await isDeviceLocationEnabled();
+  if (!locationEnabled) {
+    return false;
+  }
+
+  const state = await BackgroundGeolocation.ready({
+    desiredAccuracy: BackgroundGeolocation.DESIRED_ACCURACY_HIGH,
+    distanceFilter: 10,
+    stopOnTerminate: false,
+    startOnBoot: true,
+    foregroundService: true,
+    enableHeadless: true,
+    locationAuthorizationRequest: 'Always',
+    url: API_URL,
+    method: 'POST',
+    autoSync: true,
+    batchSync: false,
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    params: {
+      technicianId,
+      rideId,
+    },
+  });
+
+  if (!state.enabled) {
+    await BackgroundGeolocation.start();
+  }
+
+  return true;
+};
+
+export const stopClosedStateHttpTracking = async () => {
+  await BackgroundGeolocation.stop();
 };
 
 const GOOGLE_API_KEY = 'AIzaSyAWUTFNE6n7uEuo99oBlQS4QBUXYzYpvG4';

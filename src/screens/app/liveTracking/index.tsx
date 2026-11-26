@@ -6,21 +6,16 @@ import { NavigationHeader } from '../../../components/header';
 import TrackingControls from '../../../components/liveTracking/TrackingControls';
 import TrackingMap from '../../../components/liveTracking/TrackingMap';
 import TrackingStats from '../../../components/liveTracking/TrackingStats';
-import { useLiveTracking } from '../../../utility/hooks/useLiveTracking';
+import { useSimpleTracking } from '../../../utility/hooks/useLiveTracking';
 import { styles } from './styles';
 
 const LiveTrackingScreen: React.FC<any> = ({ navigation }) => {
   const mapRef = useRef<any>(null);
   const {
-    isTracking,
-    technicianLocation,
-    technicianRouteCoordinates,
     userLocation,
-    distanceInMeters,
-    startTracking,
-    stopTracking,
-    clearTracking,
-  } = useLiveTracking();
+    technicianLocation,
+    technicianRemainingCoordinates,
+  } = useSimpleTracking();
   const hasCenteredInitiallyRef = useRef(false);
 
   const recenterMap = () => {
@@ -75,13 +70,13 @@ const LiveTrackingScreen: React.FC<any> = ({ navigation }) => {
     });
   }, [technicianLocation, userLocation]);
 
-  useEffect(() => {
-    startTracking();
+  // useEffect(() => {
+  //   startTracking();
 
-    return () => {
-      stopTracking();
-    };
-  }, []);
+  //   return () => {
+  //     stopTracking();
+  //   };
+  // }, []);
   console.log('testing');
   return (
     <BaseContainer
@@ -94,10 +89,11 @@ const LiveTrackingScreen: React.FC<any> = ({ navigation }) => {
         <View style={styles.container}>
           <View style={styles.mapCard}>
             <TrackingMap
-              distanceInMeters={distanceInMeters}
+              // distanceInMeters={distanceInMeters}
               technicianLocation={technicianLocation}
+              technicianRemainingCoordinates={technicianRemainingCoordinates}
               mapRef={mapRef}
-              technicianRouteCoordinates={technicianRouteCoordinates}
+              // technicianRouteCoordinates={technicianRouteCoordinates}
               userLocation={userLocation}
               style={styles.map}
             />
